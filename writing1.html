@@ -36,11 +36,11 @@
     .prose p + p { margin-top: 1.1em; }
   </style>
 </head>
-<body id="top">
+<body id="top" class="sec-writings">
 
   <header class="bar">
     <a href="index.html">Gianna</a>
-    <a class="bar-mid" href="index.html#exercises">Exercises</a>
+    <a class="bar-mid" href="index.html#writings">Writings</a>
     <span>Writing 01</span>
   </header>
 
@@ -54,6 +54,7 @@
       <div class="block-head">
         <span class="idx">Prompt</span>
         <h2>A Ritual</h2>
+        <p class="stats" id="stats"></p>
       </div>
       <article>
         <p class="prompt">What is a ritual, practice, or routine in your life that is important for your psychological wellbeing and/or fulfillment? Why?</p>
@@ -72,6 +73,9 @@
     </section>
   </main>
 
+  <div id="suggest"></div>
+  <nav class="pager" id="pager"></nav>
+
   <footer class="foot">
     <span class="lbl"><a href="index.html">← Home</a></span>
     <div class="foot-row">
@@ -79,5 +83,12 @@
       <a class="top-btn" href="#top">↑ Top</a>
     </div>
   </footer>
+
+  <!-- tell pages.js which page this is -->
+  <script>
+    var pageType = "writing";
+    var pageNumber = 1;
+  </script>
+  <script src="pages.js"></script>
 </body>
 </html>

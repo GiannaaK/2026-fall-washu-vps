@@ -384,3 +384,69 @@ a, a *, button, button * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://
   .reading { grid-template-columns: 1fr; }
   .reading-meta { grid-template-columns: 1fr 1fr; }
 }
+/* =========================================================
+   SECTION BLUES
+   Each section has its own shade, from light sky to deep
+   cobalt. Every page inside a section uses the same shade
+   (via a class on <body>), so color tells you where you are.
+   ========================================================= */
+:root {
+  --blue-exercises: #46bde8;  --soft-exercises: #e4f6fc;
+  --blue-writings:  #3a9cf0;  --soft-writings:  #e7f2fd;
+  --blue-readings:  #3f6eee;  --soft-readings:  #e9effd;
+  --blue-projects:  #2b3fc4;  --soft-projects:  #e9ebf9;
+}
+
+/* home page sections + their jump links */
+#exercises, .jump a[href="#exercises"], .sec-exercises { --accent: var(--blue-exercises); --sky-soft: var(--soft-exercises); }
+#writings,  .jump a[href="#writings"],  .sec-writings  { --accent: var(--blue-writings);  --sky-soft: var(--soft-writings); }
+#readings,  .jump a[href="#readings"],  .sec-readings  { --accent: var(--blue-readings);  --sky-soft: var(--soft-readings); }
+#projects,  .jump a[href="#projects"],  .sec-projects  { --accent: var(--blue-projects);  --sky-soft: var(--soft-projects); }
+
+/* show each section's blue: jump arrows, the line above each list */
+.jump a span:first-child { color: var(--accent); }
+.block .rows, .stage .rows { border-top-color: var(--accent); }
+
+/* ---------- JavaScript touches (pages.js) ---------- */
+
+/* heartbeat: the blue period in every big title breathes */
+h1 em { transition: opacity .9s ease-in-out, color .9s ease-in-out; }
+h1 em.rest { opacity: .2; }
+
+/* word count + reading time */
+.stats {
+  margin-top: 14px;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* "random pick" row above the pager */
+.suggest {
+  display: grid;
+  grid-template-columns: 160px 1fr auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 22px var(--pad);
+  border-top: 1px solid var(--line);
+  transition: padding .35s cubic-bezier(.2,.7,.2,1);
+}
+.suggest .lbl {
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.suggest .t { font-size: clamp(17px, 1.6vw, 21px); letter-spacing: -0.025em; }
+.suggest .arr { transition: transform .35s ease, color .35s ease; }
+.suggest:hover { padding-left: calc(var(--pad) + 12px); background: linear-gradient(90deg, var(--sky-soft), transparent 70%); }
+.suggest:hover .arr { transform: translateX(4px); color: var(--accent); }
+
+@media (max-width: 760px) {
+  .suggest { grid-template-columns: 1fr auto; }
+  .suggest .lbl { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  h1 em.rest { opacity: 1; }
+}

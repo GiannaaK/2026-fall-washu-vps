@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="readings.css">
 </head>
-<body id="top">
+<body id="top" class="sec-readings">
 
   <header class="bar">
     <a href="index.html">← Home</a>
@@ -28,6 +28,7 @@
       <aside class="reading-meta">
         <div><span class="lbl">Response</span>05 / 05</div>
         <div><span class="lbl">Source</span><a href="https://www.are.na/editorial/the-forbidden-zone" target="_blank" rel="noopener">Are.na Editorial ↗</a></div>
+        <div><span class="lbl">Length</span><span id="stats">—</span></div>
       </aside>
       <div class="reading-body">
         <p class="lede">This is a reading response to the <a href="https://www.are.na/editorial/the-forbidden-zone" target="_blank" rel="noopener">Article</a>, which explores how collecting and organizing can become creative practices that inspire unexpected connections.</p>
@@ -37,7 +38,9 @@
     </article>
   </main>
 
-  <nav class="pager">
+  <div id="suggest"></div>
+
+  <nav class="pager" id="pager">
    <a href="reading4.html"><span class="lbl">← Previous — Reading 04</span><span class="t">ENO</span></a>
     <a href="reading6.html"><span class="lbl">Next — Reading 06 →</span><span class="t">There are No Gardens on the Internet</span></a>
   </nav>
@@ -49,5 +52,12 @@
       <a class="top-btn" href="#top">↑ Top</a>
     </div>
   </footer>
+
+  <!-- tell pages.js which page this is -->
+  <script>
+    var pageType = "reading";
+    var pageNumber = 5;
+  </script>
+  <script src="pages.js"></script>
 </body>
 </html>
