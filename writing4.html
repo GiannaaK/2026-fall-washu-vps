@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Writing Exercise #4 — Gianna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .page-title {
+      font-size: clamp(48px, 9vw, 128px);
+      font-weight: 400;
+      line-height: 0.9;
+      letter-spacing: -0.055em;
+      padding-bottom: 0.08em;
+      border-bottom: 1px solid var(--ink);
+    }
+    .page-title em { font-style: normal; color: var(--accent); }
+    .prompt {
+      font-size: clamp(17px, 1.6vw, 21px);
+      letter-spacing: -0.025em;
+      color: var(--muted);
+      max-width: 52ch;
+      padding-bottom: 28px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+    }
+    .prose { max-width: 62ch; }
+    .prose p {
+      font-size: clamp(16px, 1.25vw, 18px);
+      line-height: 1.6;
+      letter-spacing: -0.012em;
+    }
+    .prose p + p { margin-top: 1.1em; }
+  </style>
+</head>
+<body id="top" class="sec-writings">
+
+  <header class="bar">
+    <a href="index.html">Gianna</a>
+    <a class="bar-mid" href="index.html#writings">Writings</a>
+    <span>Writing 04</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1 class="page-title">Handwritten Letters<em>.</em></h1>
+      <p class="subtitle">Writing Exercise #4</p>
+    </section>
+
+    <section class="block" style="margin-top: clamp(64px, 10vh, 120px);">
+      <div class="block-head">
+        <span class="idx">Prompt</span>
+        <h2>Letters I Kept</h2>
+        <p class="stats" id="stats"></p>
+      </div>
+      <article>
+        <p class="prompt">What is something you appreciate or long for from the past? Why?</p>
+        <div class="prose">
+          <p> Something I appreciate and long for from the past is the tradition of writing handwritten letters. Although my generation did not grow up fully immersed in handwritten communication, I remember receiving letters quite frequently throughout my childhood on special occasions (birthdays, the day before I transferred schools, and the day I flew back to Korea from California, when my friends gave me handwritten letters and rolling papers.)</p>
+          <p>These days, as I live more independently and farther away from my loved ones, text messages have become my default way of staying connected, especially with the advancement of technology and social media. Yet, the uniform SF font on my screen cannot fully capture the personality or emotions I wish to convey through my words. There is something intimate about recognizing someone's handwriting, noticing their crossed-out words, and knowing that they took the time to sit down and write something specifically for me.</p>
+          <p>What I appreciate about handwritten letters is the intentionality behind them. While technology has made communication more immediate and accessible, handwritten letters remind us that meaningful communication is not always about efficiency. Sometimes, the time and effort we put into expressing our feelings are themselves an expression of love and care.</p>
+      </article>
+    </section>
+  </main>
+
+  <div id="suggest"></div>
+  <nav class="pager" id="pager"></nav>
+
+  <footer class="foot">
+    <span class="lbl"><a href="index.html">← Home</a></span>
+    <div class="foot-row">
+      <span>©2026 Gianna</span>
+      <a class="top-btn" href="#top">↑ Top</a>
+    </div>
+  </footer>
+
+  <!-- tell pages.js which page this is -->
+  <script>
+    var pageType = "writing";
+    var pageNumber = 4;
+  </script>
+  <script src="pages.js"></script>
+</body>
+</html>
