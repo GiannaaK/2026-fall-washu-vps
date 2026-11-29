@@ -1,13 +1,10 @@
-/* =========================================================
-   SILLAGE — navigation, envelope animation, category pages
-   ========================================================= */
 
 (function () {
   "use strict";
 
   const DATA = window.SILLAGE_DATA || [];
 
-  /* ---------- easy-to-edit settings for View 2 ---------- */
+
   const ARC = {
     radiusX: 0.28,          // 28vw  — how wide the semicircle is
     radiusY: 0.36,          // 36vh  — how tall the semicircle is
@@ -24,14 +21,14 @@
   const notesStage = document.getElementById("notes-stage");
   const ingredientList = document.getElementById("ingredients");
 
-  /* ---------- helpers ---------- */
+
   function esc(text) {
     return String(text == null ? "" : text)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  // if an image file is missing, show a soft placeholder instead of a broken icon
+
   const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   function markMissing(img) {
     if (img.classList.contains("is-missing")) return;
@@ -46,14 +43,10 @@
     });
   }
 
-  // Optional torn-edge mask for the shimmering-point circles.
-  // "" = plain perfect circles (current). To try a mask, put a SQUARE png with a
-  // black circle on a transparent background in assets/mask/ and write its path here.
+
   const MASK_FILE = "";
 
-  // the mask is switched on only if the file really exists.
-  // Browsers block CSS masks on pages opened straight from a file (file://),
-  // which would make the images vanish — so it only runs through Live Server or online.
+
   (function detectMask() {
     if (!MASK_FILE || location.protocol === "file:") return;
     const probe = new Image();
@@ -64,7 +57,7 @@
     probe.src = MASK_FILE;
   })();
 
-  /* =================== VIEW 2 — build ingredients =================== */
+
   function buildIngredients() {
     ingredientList.innerHTML = DATA.map(function (cat, i) {
       const side = ARC.labelSide[i] || "right";
@@ -83,7 +76,6 @@
     watchImages(ingredientList);
     placeIngredients();
 
-    // hovering an ingredient softly tints the big arc behind the envelope with its colour
     ingredientList.querySelectorAll(".ingredient__link").forEach(function (link, i) {
       const cat = DATA[i];
       function on() {
@@ -98,7 +90,6 @@
     });
   }
 
-  // compute each ingredient's offset from the envelope centre
   function placeIngredients() {
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -119,10 +110,10 @@
     setTimeout(function () { notesStage.classList.add("is-open"); }, 220);
   }
 
-  /* =================== VIEW 3 — category page =================== */
-  let current = null;        // current category object
+
+  let current = null;        
   let activeIndex = -1;
-  let hoverLockUntil = 0;    // ignore hover while the column is auto-scrolling
+  let hoverLockUntil = 0;    
   let detailTimer = null;
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -131,7 +122,7 @@
     current = cat;
     activeIndex = -1;
 
-    // the ingredient's colour becomes the theme of its page (also tints the dot cursor)
+
     const root = document.documentElement;
     root.style.setProperty("--accent", cat.color || "#E4E4E4");
     root.style.setProperty("--deep", cat.deep || "#8A8A8A");
@@ -191,7 +182,6 @@
 
     watchImages(views.category);
 
-    // ← always returns to the ingredients page
     views.category.querySelector(".cat-back").addEventListener("click", function (e) {
       e.preventDefault();
       location.hash = "notes";
@@ -199,7 +189,6 @@
 
     const column = document.getElementById("cat-points");
 
-    // hover a circle → choose it (no scrolling, so the page doesn't jump under the mouse)
     column.querySelectorAll(".point").forEach(function (btn) {
       btn.addEventListener("mouseenter", function () {
         if (Date.now() < hoverLockUntil) return;
@@ -210,14 +199,14 @@
       });
     });
 
-    // click a name in THE NOTES → choose it and bring it to the centre
+  
     views.category.querySelectorAll(".notes-item").forEach(function (btn) {
       btn.addEventListener("click", function () {
         activate(Number(btn.dataset.index), { scroll: true, touched: true });
       });
     });
 
-    // first point is chosen when the page opens (background stays white until the visitor chooses)
+
     activate(0, { scroll: false, touched: false, instant: true });
     column.scrollTop = 0;
   }
@@ -247,12 +236,12 @@
     }
   }
 
-  // the chosen point, laid out like a fragrance sheet (same language as THE LABEL)
+
   function showDetail(p, instant, index) {
     const box = document.getElementById("notes-detail");
     if (!box || !p) return;
 
-    // the three notes of the "perfume": top → heart → base, with a little timeline
+
     const NOTES = [
       ["top",   "Top note",   "Inspiration"],
       ["heart", "Heart note", "Medium"],
@@ -301,12 +290,12 @@
     }, 260);
   }
 
-  /* =================== routing (#home, #notes, #peonique …) =================== */
+
   function show(name) {
     Object.keys(views).forEach(function (key) {
       views[key].classList.toggle("is-active", key === name);
     });
-    // spray cursor on pages 1–2, plain grey dot cursor on the category pages
+   
     document.documentElement.classList.toggle("mode-dot", name === "category");
   }
 
@@ -326,7 +315,7 @@
     }
   }
 
-  // Esc goes one step back
+
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if (views.category.classList.contains("is-active")) location.hash = "notes";

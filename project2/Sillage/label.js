@@ -1,7 +1,3 @@
-/* =========================================================
-   SILLAGE — THE LABEL (popup card)
-   Text comes from window.SILLAGE_LABEL in data.js.
-   ========================================================= */
 
 (function () {
   "use strict";
@@ -38,7 +34,6 @@
       );
     }).join("");
 
-    // three note rows, styled like a product spec with a little timeline
     const notes = (L.notes || []).map(function (n, i, all) {
       const pos = all.length > 1 ? (i / (all.length - 1)) * 100 : 0;
       return (
@@ -109,18 +104,18 @@
     close: close
   };
 
-  // any element with data-open-label opens the card
+
   document.addEventListener("click", function (e) {
     const t = e.target.closest && e.target.closest("[data-open-label]");
     if (t) { e.preventDefault(); open(t); }
   });
 
-  // click on the blurred background closes it
+ 
   overlay.addEventListener("click", function (e) {
     if (e.target === overlay) close();
   });
 
-  // Esc closes the card first (before any page navigation)
+
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && window.SillageLabel.isOpen()) {
       e.stopImmediatePropagation();

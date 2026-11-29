@@ -15,7 +15,6 @@
 </head>
 <body>
 
-  <!-- top-right: THE LABEL + sound on / off -->
   <div class="topbar">
     <button class="topbar__label label-trigger" type="button" data-open-label>THE LABEL</button>
     <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="true">SOUND ON</button>
@@ -23,7 +22,6 @@
 
   <main>
 
-    <!-- VIEW 1 — Landing -->
     <section id="view-home" class="view" aria-label="Sillage">
       <div class="home">
         <h1 class="home__title">SILLAGE</h1>
@@ -35,7 +33,6 @@
 
         <div class="home__caption">
           <p class="home__send">SCENT TO SEND</p>
-          <!-- clicking this line opens THE LABEL -->
           <button class="home__script label-trigger" type="button" data-open-label>
             A scent composed of what stays with me
           </button>
@@ -43,7 +40,6 @@
       </div>
     </section>
 
-    <!-- VIEW 2 — The ingredients -->
     <section id="view-notes" class="view" aria-label="The ingredients">
       <div class="notes" id="notes-stage">
         <div class="notes__arc" aria-hidden="true"></div>
@@ -54,17 +50,14 @@
       </div>
     </section>
 
-    <!-- VIEW 3 — Category page (filled by script.js) -->
     <section id="view-category" class="view" aria-label="Category"></section>
 
   </main>
 
-  <!-- THE LABEL — popup card (filled by label.js from data.js) -->
   <div id="label" class="label-overlay" hidden>
     <div class="label-card" role="dialog" aria-modal="true" aria-labelledby="label-title" id="label-card"></div>
   </div>
 
-  <!-- Perfume cursor (cursor.js) -->
   <div id="cursor" class="cursor" aria-hidden="true">
     <img id="cursor-img" src="assets/cursor/hand-idle.png" alt="">
   </div>

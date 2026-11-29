@@ -1,6 +1,4 @@
-/* =========================================================
-   SILLAGE — base styles, View 1, cursor
-   ========================================================= */
+
 
 :root {
   --paper: #FFFFFF;
@@ -17,32 +15,30 @@
   --display: "Italiana", "Cormorant Garamond", serif;
   --mono:    "DM Mono", "SFMono-Regular", Menlo, monospace;
 
-  /* light bluish-grey highlight that sweeps over clickable text */
+
   --highlight: rgba(203, 213, 224, 0.6);
 
-  /* ingredient colour — set by script.js from data.js (color / deep) when a subpage opens */
+
   --accent: #E4E4E4;
   --deep:   #8A8A8A;
 
-  /* how strong the colour shows (0% = white, 100% = the full palette colour).
-     Lower these numbers to make every page softer. */
-  --tint-strong: 62%;   /* ingredient disc, hover disc on the ingredients page */
-  --tint-soft:   40%;   /* halo around the chosen point, keyword tags, Explore more */
-  --tint-wash:   20%;   /* the big curved panel on the left */
-  --tint-arc:    30%;   /* the big arc on the ingredients page when you hover */
+ 
+  --tint-strong: 62%;   
+  --tint-soft:   40%;   
+  --tint-wash:   20%;  
+  --tint-arc:    30%;   
 
   --strong: color-mix(in srgb, var(--accent) var(--tint-strong), #FFFFFF);
   --soft:   color-mix(in srgb, var(--accent) var(--tint-soft), #FFFFFF);
   --wash:   color-mix(in srgb, var(--accent) var(--tint-wash), #FFFFFF);
 
-  /* Perfume cursor — move the image so the NOZZLE sits on the mouse point.
-     Bigger numbers = image moves further up/left. */
+
   --cursor-size: 80px;
   --cursor-x: 14px;
   --cursor-y: 10px;
 }
 
-/* ---------- reset ---------- */
+
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; height: 100%; }
 body {
@@ -61,7 +57,7 @@ h1, h2, h3, p { margin: 0; font-weight: inherit; }
 
 :focus-visible { outline: 1px solid var(--muted); outline-offset: 6px; }
 
-/* ---------- shared text styles ---------- */
+
 .t-label {
   font-family: var(--sans);
   font-weight: 400;
@@ -77,7 +73,7 @@ h1, h2, h3, p { margin: 0; font-weight: inherit; }
   color: var(--muted);
 }
 
-/* ---------- views + cross-fade ---------- */
+
 .view {
   position: fixed;
   inset: 0;
@@ -99,7 +95,7 @@ h1, h2, h3, p { margin: 0; font-weight: inherit; }
     visibility 0s;
 }
 
-/* ---------- VIEW 1 — landing ---------- */
+
 .home {
   height: 100%;
   display: flex;
@@ -113,7 +109,7 @@ h1, h2, h3, p { margin: 0; font-weight: inherit; }
   font-weight: 300;
   font-size: 13px;
   letter-spacing: 1.4em;
-  margin-right: -1.4em;            /* keeps the spaced word optically centred */
+  margin-right: -1.4em;            
   color: var(--ink);
 }
 
@@ -153,7 +149,7 @@ h1, h2, h3, p { margin: 0; font-weight: inherit; }
   padding: 1px 4px;
 }
 
-/* clickable text that opens THE LABEL: a soft highlight sweeps in on hover */
+
 .label-trigger {
   background-image: linear-gradient(var(--highlight), var(--highlight));
   background-repeat: no-repeat;
@@ -167,7 +163,7 @@ h1, h2, h3, p { margin: 0; font-weight: inherit; }
   color: var(--ink);
 }
 
-/* ---------- top bar: THE LABEL + sound toggle ---------- */
+
 .topbar {
   position: fixed;
   top: 18px;
@@ -190,7 +186,7 @@ h1, h2, h3, p { margin: 0; font-weight: inherit; }
 .topbar__label { color: var(--muted); }
 .sound-toggle:hover { color: var(--ink); }
 
-/* ---------- perfume cursor ---------- */
+
 .custom-cursor,
 .custom-cursor * { cursor: none !important; }
 
@@ -215,7 +211,7 @@ h1, h2, h3, p { margin: 0; font-weight: inherit; }
 
 html:not(.custom-cursor) .cursor { display: none; }
 
-/* grey dot cursor — category pages only */
+
 .cursor-dot {
   position: fixed;
   left: 0;
@@ -242,12 +238,12 @@ html:not(.custom-cursor) .cursor { display: none; }
   background: color-mix(in srgb, var(--deep) 30%, transparent);
 }
 
-/* switch between the two cursors */
+
 html.mode-dot .cursor { opacity: 0 !important; }
 html.mode-dot .cursor-dot.is-visible { opacity: 1; }
 html:not(.custom-cursor) .cursor-dot { display: none; }
 
-/* mist particles */
+
 .mist {
   position: fixed;
   left: 0;

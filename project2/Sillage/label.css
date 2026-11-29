@@ -1,17 +1,11 @@
-/* =========================================================
-   SILLAGE — THE LABEL (popup card)
-   Inspired by a perfume label (bordered frame, dotted fields)
-   and a product spec card (mono type, side notches, timeline).
-   ========================================================= */
 
-/* ---------- background ---------- */
 .label-overlay {
   position: fixed;
   inset: 0;
   z-index: 200;
   display: flex;
   padding: 4vh 16px;
-  overflow-y: auto;                         /* on short screens the whole card scrolls */
+  overflow-y: auto;                        
   scrollbar-width: none;
   background: rgba(248, 248, 246, 0.62);
   -webkit-backdrop-filter: blur(8px);
@@ -23,12 +17,11 @@
 .label-overlay.is-open { opacity: 1; }
 .label-overlay[hidden] { display: none; }
 
-/* ---------- the card ---------- */
 .label-card {
-  --notch-y: 150px;                         /* height of the side notches */
+  --notch-y: 150px;                         
   position: relative;
   width: min(470px, 100%);
-  margin: auto;                             /* centred when it fits */
+  margin: auto;                             
   flex: none;
   background: #EFEEEA;
   border-radius: 16px;
@@ -38,7 +31,6 @@
   transform: translateY(14px) scale(0.985);
   transition: transform 600ms var(--ease);
 
-  /* two half-circle notches cut into the sides, like a ticket */
   -webkit-mask:
     radial-gradient(circle 11px at 0 var(--notch-y), transparent 98%, #000) left / 51% 100% no-repeat,
     radial-gradient(circle 11px at 100% var(--notch-y), transparent 98%, #000) right / 51% 100% no-repeat;
@@ -48,16 +40,14 @@
 }
 .label-overlay.is-open .label-card { transform: none; }
 
-/* thin inner frame, like the printed border of a perfume label */
 .label-card__frame {
   margin: 16px;
   padding: 0 26px 22px;
   border: 1px solid rgba(26, 26, 26, 0.45);
 }
 
-/* ---------- header ---------- */
 .label-head {
-  height: calc(var(--notch-y) - 16px);       /* bottom line lines up with the notches */
+  height: calc(var(--notch-y) - 16px);       
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -84,7 +74,6 @@
   text-wrap: balance;
 }
 
-/* ---------- Field: value ---------- */
 .label-fields { margin: 22px 0 0; }
 .label-field { margin-top: 14px; }
 .label-field dt,
@@ -103,7 +92,7 @@
   border-bottom: 1px dotted rgba(26, 26, 26, 0.45);
 }
 
-/* ---------- Why a fragrance / How to read ---------- */
+
 .label-section { margin-top: 24px; }
 .label-why {
   margin-top: 8px;
@@ -154,7 +143,7 @@
   color: #333;
 }
 
-/* ---------- footer ---------- */
+
 .label-foot {
   margin-top: 26px;
   display: flex;
@@ -183,7 +172,6 @@
   color: #9A9A9A;
 }
 
-/* keep the page still behind the card */
 html.label-open main { pointer-events: none; }
 
 @media (max-width: 520px) {

@@ -1,20 +1,11 @@
-/* =========================================================
-   SILLAGE — View 2 (ingredients) and View 3 (category page)
 
-   Colour: each ingredient has its own pastel (data.js → color / deep).
-   - View 2 is black & white; hovering an ingredient blooms its colour.
-   - View 3 takes that colour as its theme (--accent / --deep / --soft / --wash,
-     defined in style.css and set by script.js).
-   ========================================================= */
-
-/* =================== VIEW 2 — THE INGREDIENTS =================== */
 .notes {
   position: relative;
   height: 100%;
   overflow: hidden;
 }
 
-/* big soft circle behind the envelope */
+
 .notes__arc {
   position: absolute;
   left: 50%;
@@ -26,7 +17,7 @@
   background: var(--arc);
   overflow: hidden;
 }
-/* the hovered ingredient's colour washes over the arc */
+
 .notes__arc::after {
   content: "";
   position: absolute;
@@ -49,7 +40,7 @@
 
 .notes__ingredients { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 
-/* each ingredient starts at the envelope centre, then flies to --tx / --ty */
+
 .ingredient {
   position: absolute;
   left: 50%;
@@ -69,7 +60,7 @@
 
 .ingredient__link { display: block; position: relative; isolation: isolate; }
 
-/* pastel disc that blooms behind the ingredient on hover */
+
 .ingredient__link::before {
   content: "";
   position: absolute;
@@ -90,7 +81,7 @@
   transform: translate(-50%, -50%) scale(1);
 }
 
-/* black & white by default; multiply lets the colour show through the drawing */
+
 .ingredient__img {
   filter: grayscale(1);
   mix-blend-mode: multiply;
@@ -102,7 +93,7 @@
   filter: grayscale(0);
 }
 
-/* labels */
+
 .ingredient__label {
   position: absolute;
   white-space: nowrap;
@@ -128,7 +119,6 @@
 .ingredient__label--right { left: 100%;  top: 50%; transform: translateY(-50%); padding-left: 22px; }
 .ingredient__label--top   { right: 58%;  bottom: 100%; padding-bottom: 14px; }
 
-/* missing image → soft placeholder dot */
 .ingredient__img.is-missing {
   width: 72px;
   height: 72px;
@@ -139,7 +129,7 @@
 }
 
 
-/* =================== VIEW 3 — CATEGORY PAGE =================== */
+
 .category {
   position: relative;
   height: 100%;
@@ -149,7 +139,7 @@
   overflow: hidden;
 }
 
-/* left panel with a curved right edge, tinted with the ingredient's colour */
+
 .category::before {
   content: "";
   position: absolute;
@@ -162,7 +152,7 @@
   background: var(--wash);
   pointer-events: none;
 }
-/* thin vertical rule on the far right */
+
 .category::after {
   content: "";
   position: absolute;
@@ -174,7 +164,7 @@
   pointer-events: none;
 }
 
-/* ---------- left column ---------- */
+
 .cat-left {
   position: relative;
   z-index: 1;
@@ -194,7 +184,7 @@
 }
 .cat-back {
   display: inline-block;
-  padding: 12px;                 /* bigger, easier click area */
+  padding: 12px;                 
   margin: -12px;
   font-size: 20px;
   line-height: 1;
@@ -203,11 +193,7 @@
 }
 .cat-back:hover { color: var(--deep); transform: translateX(-4px); }
 
-/* four clear groups, from loudest to quietest:
-   1 title  (label · NAME · etymology)
-   2 figure (the ingredient on its colour disc)
-   3 about  (subtitle · description)
-   4 keywords (small tags) */
+
 .cat-body {
   flex: 1;
   display: flex;
@@ -216,12 +202,10 @@
   padding: 2vh 0 0 8vw;
   width: 40vw;
   min-height: 0;
-  /* one shared width for the text under the title, so the lower lines and tags
-     stay well inside the curved panel (the curve moves left towards the bottom) */
   --col: min(27vw, 420px);
 }
 
-/* 1 — title */
+
 .cat-label {
   display: flex;
   align-items: center;
@@ -246,7 +230,7 @@
   letter-spacing: 0.01em;
   line-height: 0.95;
   color: var(--ink);
-  margin-left: -0.045em;        /* optical alignment: big serif letters sit slightly in */
+  margin-left: -0.045em;        
 }
 .cat-etymology {
   margin-top: 1.2vh;
@@ -258,8 +242,7 @@
   color: var(--muted);
 }
 
-/* 2 — figure: same square box for every ingredient, on a pastel disc.
-   width AND height are fixed, so tall images (calla lily) can't stretch it into an oval */
+
 .cat-figure {
   --fig: clamp(120px, 21vh, 210px);
   position: relative;
@@ -288,7 +271,6 @@
 }
 .cat-image.is-missing { background: transparent; color: transparent; }
 
-/* 3 — about */
 .cat-about { margin-top: 3.5vh; max-width: var(--col); }
 .cat-subtitle {
   font-family: var(--serif);
@@ -297,7 +279,7 @@
   font-size: clamp(20px, 1.6vw, 27px);
   line-height: 1.2;
   color: var(--ink);
-  margin-left: -0.075em;        /* optical alignment for the italic capital */
+  margin-left: -0.075em;        
 }
 .cat-desc {
   margin-top: 1.2vh;
@@ -307,7 +289,6 @@
   color: #666;
 }
 
-/* 4 — keywords as small tags */
 .cat-keywords {
   margin-top: 2.8vh;
   max-width: var(--col);
@@ -328,7 +309,7 @@
   text-transform: uppercase;
 }
 
-/* ---------- centre column: the shimmering points ---------- */
+
 .cat-points {
   position: relative;
   z-index: 1;
@@ -342,10 +323,9 @@
   padding: calc(50vh - 9.5vw) 0;
 }
 .cat-points::-webkit-scrollbar { display: none; }
-.cat-points::after { content: ""; flex: none; height: 1px; }   /* keeps bottom padding */
+.cat-points::after { content: ""; flex: none; height: 1px; }   
 
-/* every picture is a perfect circle. The chosen one is full size;
-   the others shrink, blur and turn grey, so the size difference is obvious */
+
 .point {
   position: relative;
   flex: none;
@@ -358,7 +338,7 @@
 }
 .point.is-active { transform: scale(1); }
 
-/* pastel halo around the chosen point — fades out at the edge, no hard ring */
+
 .point::before {
   content: "";
   position: absolute;
@@ -378,7 +358,7 @@
   border-radius: 50%;
   overflow: hidden;
   background: #ECEBE8;
-  /* feathered edge: the picture dissolves softly into the halo */
+
   -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
           mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
   filter: blur(3px) grayscale(1);
@@ -398,7 +378,7 @@
 }
 .point__media img.is-missing { visibility: hidden; }
 
-/* torn-edge circle — file is set by MASK_FILE in script.js; only on when the file exists */
+
 .has-mask .point__media {
   border-radius: 0;
   -webkit-mask-image: var(--mask);
@@ -407,7 +387,6 @@
           mask-size: cover;
 }
 
-/* ---------- right column: THE NOTES ---------- */
 .cat-notes {
   position: relative;
   z-index: 1;
@@ -416,13 +395,13 @@
   padding: 9vh calc(3vw + 2.4vw) 7vh 1.5vw;
   min-height: 0;
   height: 100vh;
-  overflow-y: auto;              /* long notes can scroll on short screens */
+  overflow-y: auto;              
   scrollbar-width: none;
 }
 .cat-notes::-webkit-scrollbar { display: none; }
-.cat-notes__inner { margin: auto 0; }   /* vertically centred when it fits */
+.cat-notes__inner { margin: auto 0; }   
 
-/* section head: small, coloured, with a count — a label, not a title */
+
 .notes-head {
   display: flex;
   justify-content: space-between;
@@ -437,7 +416,7 @@
 }
 .notes-head__count { font-family: var(--mono); letter-spacing: 0.08em; color: var(--faint); }
 
-/* index list: number + name, left aligned */
+
 .notes-list {
   margin-top: 1vh;
   display: flex;
@@ -467,8 +446,7 @@
 .notes-item.is-active { color: var(--ink); font-weight: 400; }
 .notes-item.is-active .notes-item__num { color: var(--deep); }
 
-/* detail of the chosen point — a fragrance sheet, in the same language as THE LABEL:
-   ticket notches, a printed inner frame, mono field headings and a little timeline */
+
 .notes-detail {
   margin-top: 3.2vh;
   opacity: 1;
@@ -478,9 +456,9 @@
 .notes-detail.is-changing { opacity: 0; transform: translateY(6px); }
 
 .sheet {
-  --notch-y: 46px;                       /* lines up with the dashed line under the header */
+  --notch-y: 46px;                      
   position: relative;
-  padding: 10px;                         /* space between the card edge and the printed frame */
+  padding: 10px;                        
   background: color-mix(in srgb, var(--accent) 22%, #F3F2EE);
   border-radius: 12px;
   font-family: var(--mono);
@@ -497,7 +475,7 @@
   border: 1px solid rgba(26, 26, 26, 0.32);
 }
 
-/* header row: No. 01 / 04 ........ Shimmering point */
+
 .sheet__head {
   height: calc(var(--notch-y) - 10px);
   display: flex;
@@ -521,7 +499,7 @@
   text-wrap: balance;
 }
 
-/* the three notes */
+
 .sheet__notes {
   margin-top: 14px;
   padding-top: 12px;
@@ -556,7 +534,7 @@
 .sheet-note:first-child .sheet-note__line i { transform: translate(0, -50%); }
 .sheet-note:last-child  .sheet-note__line i { transform: translate(-100%, -50%); }
 
-/* like a perfume, each note is a little quieter than the one before */
+
 .sheet-note__text {
   font-family: var(--sans);
   font-weight: 300;
@@ -580,7 +558,7 @@
 
 .sheet__why { margin-top: 12px; font-family: var(--sans); font-size: 12px; line-height: 1.6; color: #5E5E5E; }
 
-/* Personal note: ........ (dotted field, like THE LABEL) */
+
 .sheet__field { margin: 14px 0 0; }
 .sheet__field dt {
   font-size: 9px;
@@ -599,7 +577,7 @@
   border-bottom: 1px dotted rgba(26, 26, 26, 0.4);
 }
 
-/* footer: EXPLORE MORE ↗ ........ INGREDIENT NAME */
+
 .sheet__foot {
   margin-top: 16px;
   padding-top: 10px;
@@ -636,7 +614,7 @@
 }
 
 
-/* short laptop screens: tighten the right column so the sheet fits without scrolling */
+
 @media (max-height: 800px) and (min-width: 861px) {
   .cat-notes { padding-top: 6vh; padding-bottom: 4vh; }
   .notes-head { padding-bottom: 9px; }
@@ -652,7 +630,7 @@
   .sheet__foot { margin-top: 11px; padding-top: 8px; }
 }
 
-/* =================== small screens (fallback) =================== */
+
 @media (max-width: 860px) {
   #view-category { overflow-y: auto; }
   .category { display: block; height: auto; min-height: 100%; }
