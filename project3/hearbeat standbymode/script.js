@@ -747,86 +747,208 @@
     }
     return out;
   }
-  /* A field of light: each heart drawn as a drifting stream of particles */
+  /* TONIGHT: two smooth lines of light; hover or drag to read a moment */
+  const NIGHT = { x0: 8, x1: 496, yTop: 14, yBot: 150, N: 73 };
+  const nX = (t) => NIGHT.x0 + t * (NIGHT.x1 - NIGHT.x0);
+  const nY = (b) => NIGHT.yTop + ((140 - clamp(b, 40, 140)) / 100) * (NIGHT.yBot - NIGHT.yTop);
+  let night = null;
+
+  function smoothPath(pts) {
+    if (pts.length < 2) return '';
+    let d = 'M' + f1(pts[0][0]) + ' ' + f1(pts[0][1]);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += ' C' + [
+        p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6,
+        p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6,
+        p2[0], p2[1]
+      ].map(f1).join(' ');
+    }
+    return d;
+  }
+  const segmentsOf = (data, key) => {
+    const out = [];
+    let cur = [];
+    data.forEach((p) => {
+      if (p[key] == null) { if (cur.length) out.push(cur); cur = []; return; }
+      cur.push([nX(p.t), nY(p[key])]);
+    });
+    if (cur.length) out.push(cur);
+    return out;
+  };
+  const timeAt = (t) => new Date(Date.now() - (1 - t) * 6 * 3600000);
+
   function drawNight() {
     const svg = $('nightChart');
     svg.innerHTML = '';
-    const x0 = 30, x1 = 498, yTop = 10, yBot = 158;
-    const X = (t) => x0 + t * (x1 - x0);
-    const Y = (b) => yTop + ((140 - clamp(b, 40, 140)) / 100) * (yBot - yTop);
-    const data = nightData();
-    const R = rng(7);
-    const nrm = () => (R() + R() + R() + R() - 2) * 0.9;
+    const { x0, x1, yTop, yBot } = NIGHT;
+    const raw = nightData();
+    const smooth = (key) => raw.map((p, i) => {
+      if (p[key] == null) return null;
+      let s = 0, n = 0;
+      for (let k = -2; k <= 2; k++) { const q = raw[i + k]; if (q && q[key] != null) { s += q[key]; n++; } }
+      return s / n;
+    });
+    const sMe = smooth('me'), sJu = smooth('ju');
+    const data = raw.map((p, i) => ({ t: p.t, me: sMe[i], ju: sJu[i], meSleep: p.meSleep, juSleep: p.juSleep }));
+
     const defs = make('defs', null, svg);
-    const sg = make('radialGradient', { id: 'stepGlow' }, defs);
-    make('stop', { offset: 0, 'stop-color': '#ffffff', 'stop-opacity': 0.35 }, sg);
-    make('stop', { offset: 1, 'stop-color': '#ffffff', 'stop-opacity': 0 }, sg);
-
-    /* dotted hour columns + quiet labels */
-    const now = new Date();
-    for (let h = 0; h <= 6; h++) {
-      const x = X(h / 6);
-      for (let y = yTop; y <= yBot; y += 5) make('circle', { class: 'grid-dot', cx: f1(x), cy: y, r: 0.6 }, svg);
-      const d = new Date(now.getTime() - (6 - h) * 3600000);
-      make('text', { class: 'chart-hour', x: f1(x), y: 178, style: h === 6 ? 'text-anchor: end' : '' }, svg).textContent =
-        h === 6 ? 'NOW' : fmtTime(d, me.tz).replace(':' + String(d.getMinutes()).padStart(2, '0'), '');
-    }
-    [60, 100, 140].forEach((b) => {
-      make('text', { class: 'chart-num', x: x0 - 8, y: f1(Y(b) + 3.5) }, svg).textContent = b;
-    });
-
-    /* particle streams */
-    const frag = document.createDocumentFragment();
-    const stream = (key, sleepKey, color) => {
-      for (let i = 0; i < data.length - 1; i++) {
-        const a = data[i], b = data[i + 1];
-        if (a[key] == null || b[key] == null) continue;
-        const sleep = a[sleepKey];
-        for (let s = 0; s < 3; s++) {
-          const tt = lerp(a.t, b.t, s / 3);
-          const v = lerp(a[key], b[key], s / 3);
-          const spread = 3.2 + Math.abs(b[key] - a[key]) * 0.6;
-          for (let k = 0; k < 9; k++) {
-            const core = k === 0;
-            make('circle', {
-              cx: f1(X(tt) + (R() - 0.5) * 2.4),
-              cy: f1(Y(core ? v : v + nrm() * spread * (0.3 + k / 9))),
-              r: (core ? 0.95 : 0.4 + R() * 0.7).toFixed(2),
-              fill: color,
-              'fill-opacity': ((core ? 0.95 : 0.12 + R() * 0.45) * (sleep ? 0.35 : 1)).toFixed(2)
-            }, frag);
-          }
-        }
-      }
+    const vgrad = (id, color, a) => {
+      const g = make('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      make('stop', { offset: 0, 'stop-color': color, 'stop-opacity': a }, g);
+      make('stop', { offset: 1, 'stop-color': color, 'stop-opacity': 0 }, g);
     };
-    stream('me', 'meSleep', '#ff6a55');
-    stream('ju', 'juSleep', '#8492ff');
+    vgrad('areaMe', '#ff5a44', 0.26);
+    vgrad('areaJu', '#5a6cff', 0.3);
+    vgrad('washStep', '#ffffff', 0.12);
+    make('feGaussianBlur', { stdDeviation: 2.5 }, make('filter', { id: 'nGlow', x: '-10%', y: '-50%', width: '120%', height: '200%' }, defs));
 
-    /* moments in step: white light where the streams meet */
-    let best = { len: 0, end: 0 }, cur = 0;
-    data.forEach((p, i) => {
-      const inStep = p.ju != null && Math.abs(p.me - p.ju) < 2.5;
-      if (!inStep) { cur = 0; return; }
-      const cx = X(p.t), cy = Y((p.me + p.ju) / 2);
-      make('circle', { cx: f1(cx), cy: f1(cy), r: 9, fill: 'url(#stepGlow)' }, frag);
-      for (let k = 0; k < 7; k++) {
-        make('circle', { cx: f1(cx + nrm() * 2), cy: f1(cy + nrm() * 2), r: (0.5 + R() * 0.8).toFixed(2), fill: '#ffffff', 'fill-opacity': (0.5 + R() * 0.5).toFixed(2) }, frag);
-      }
-      cur += 1;
-      if (cur > best.len) best = { len: cur, end: i };
+    /* quiet hour columns */
+    for (let h = 0; h < 6; h++) {
+      make('rect', { x: f1(nX(h / 6)), y: yTop, width: f1(nX(1 / 6) - x0), height: yBot - yTop, fill: h % 2 ? 'rgba(255,255,255,0.022)' : 'rgba(255,255,255,0)' }, svg);
+      if (h > 0) make('line', { x1: f1(nX(h / 6)), x2: f1(nX(h / 6)), y1: yTop, y2: yBot, class: 'col-line' }, svg);
+      const d = timeAt(h / 6);
+      make('text', { class: 'chart-hour', x: f1(nX(h / 6) + 6), y: yBot + 18 }, svg).textContent = fmtTime(d, me.tz).replace(':' + String(d.getMinutes()).padStart(2, '0'), '');
+    }
+    make('text', { class: 'chart-hour', x: x1, y: yBot + 18, style: 'text-anchor: end' }, svg).textContent = 'NOW';
+
+    /* asleep: a faint cool wash */
+    const sleepRuns = (key) => {
+      const r = [];
+      let s = null;
+      data.forEach((d, i) => {
+        if (d[key] && s === null) s = i;
+        if ((!d[key] || i === data.length - 1) && s !== null) { r.push([data[s].t, d.t]); s = null; }
+      });
+      return r;
+    };
+    sleepRuns('juSleep').concat(sleepRuns('meSleep')).forEach(([a, b]) => {
+      make('rect', { x: f1(nX(a)), y: yTop, width: f1(nX(b) - nX(a)), height: yBot - yTop, fill: 'rgba(120,130,255,0.07)' }, svg);
     });
-    svg.appendChild(frag);
+
+    /* in-step stretches */
+    const runs = [];
+    let start = null;
+    data.forEach((p, i) => {
+      const on = p.ju != null && p.me != null && Math.abs(p.me - p.ju) < 2.5;
+      if (on && start === null) start = i;
+      if ((!on || i === data.length - 1) && start !== null) {
+        const end = on ? i : i - 1;
+        if (end > start) runs.push({ i0: start, i1: end });
+        start = null;
+      }
+    });
+
+    /* light washes under each line, then the lines */
+    [['me', 'areaMe', 'me'], ['ju', 'areaJu', 'ju']].forEach(([key, grad, cls]) => {
+      segmentsOf(data, key).forEach((pts) => {
+        const line = smoothPath(pts);
+        make('path', { d: line + ' L' + f1(pts[pts.length - 1][0]) + ' ' + yBot + ' L' + f1(pts[0][0]) + ' ' + yBot + ' Z', fill: 'url(#' + grad + ')' }, svg);
+        make('path', { class: 'chart-line ' + cls, d: line }, svg);
+      });
+    });
+
+    /* in step: the two lines merge into white light, with a mark on the floor */
+    runs.forEach((r) => {
+      const pts = [];
+      for (let i = r.i0; i <= r.i1; i++) pts.push([nX(data[i].t), nY((data[i].me + data[i].ju) / 2)]);
+      const d = smoothPath(pts);
+      make('path', { d, class: 'step-glow', filter: 'url(#nGlow)' }, svg);
+      make('path', { d, class: 'step-line' }, svg);
+      make('line', { class: 'step-floor', x1: f1(nX(data[r.i0].t)), x2: f1(nX(data[r.i1].t)), y1: yBot - 1, y2: yBot - 1 }, svg);
+    });
+
+    /* hover layer */
+    const hov = make('g', { class: 'n-hover' }, svg);
+    const wash = make('rect', { y: yTop, height: yBot - yTop, fill: 'url(#washStep)', opacity: 0 }, hov);
+    const scrub = make('line', { class: 'n-scrub', y1: yTop, y2: yBot }, hov);
+    const dMe = make('circle', { r: 4, fill: 'url(#knobMe)', class: 'n-dot me' }, hov);
+    const dJu = make('circle', { r: 4, fill: 'url(#knobJu)', class: 'n-dot ju' }, hov);
+    const tip = make('g', { class: 'n-tip' }, hov);
+    const tipBox = make('rect', { rx: 9, height: 46 }, tip);
+    const tipTime = make('text', { class: 'n-tip-time', x: 10, y: 15 }, tip);
+    const tipVals = make('text', { class: 'n-tip-vals', x: 10, y: 30 }, tip);
+    const tMe = make('tspan', { class: 'me-t' }, tipVals);
+    const tSep = make('tspan', { class: 'sep-t' }, tipVals);
+    const tJu = make('tspan', { class: 'ju-t' }, tipVals);
+    tSep.textContent = '   ';
+    const tipNote = make('text', { class: 'n-tip-note', x: 10, y: 41 }, tip);
+    make('rect', { class: 'n-catch', x: x0, y: 0, width: x1 - x0, height: yBot + 24 }, svg);
+
+    night = { data, runs, hov, wash, scrub, dMe, dJu, tip, tipBox, tipTime, tMe, tJu, tipNote, idx: data.length - 1 };
 
     let s = 'Your hearts stayed close most of the night.';
-    if (best.len >= 2) {
-      const mid = data[best.end - Math.floor(best.len / 2)].t;
-      const when = new Date(now.getTime() - (1 - mid) * 6 * 3600000);
-      s = 'Longest stretch in step: about ' + best.len * 5 + ' minutes, around ' + fmtTime(when, me.tz) + '.';
+    const best = runs.reduce((b, r) => (r.i1 - r.i0 > (b ? b.i1 - b.i0 : -1) ? r : b), null);
+    if (best) {
+      const mid = data[Math.round((best.i0 + best.i1) / 2)].t;
+      s = 'Longest stretch in step: about ' + (best.i1 - best.i0 + 1) * 5 + ' minutes, around ' + fmtTime(timeAt(mid), me.tz) + '.';
     }
     if (PRESETS[preset].ju[1] === 'asleep') s += ' Julia has been asleep for the last hour.';
     if (PRESETS[preset].ju[1] === 'offline') s += ' Julia’s signal dropped a few minutes ago.';
     $('nightSummary').textContent = s;
   }
+
+  function showMoment(i) {
+    if (!night) return;
+    const n = night;
+    i = clamp(i, 0, n.data.length - 1);
+    n.idx = i;
+    const d = n.data[i];
+    const x = nX(d.t);
+    n.hov.classList.add('on');
+    n.scrub.setAttribute('x1', f1(x));
+    n.scrub.setAttribute('x2', f1(x));
+    n.dMe.setAttribute('cx', f1(x));
+    n.dMe.setAttribute('cy', f1(nY(d.me)));
+    n.dJu.style.display = d.ju == null ? 'none' : '';
+    if (d.ju != null) { n.dJu.setAttribute('cx', f1(x)); n.dJu.setAttribute('cy', f1(nY(d.ju))); }
+    const run = n.runs.find((r) => i >= r.i0 && i <= r.i1);
+    if (run) {
+      const a = nX(n.data[run.i0].t), b = nX(n.data[run.i1].t);
+      n.wash.setAttribute('x', f1(a - 4));
+      n.wash.setAttribute('width', f1(b - a + 8));
+      n.wash.setAttribute('opacity', 1);
+    } else {
+      n.wash.setAttribute('opacity', 0);
+    }
+    n.tipTime.textContent = fmtTime(timeAt(d.t), me.tz) + (d.t > 0.995 ? ' · now' : '');
+    n.tMe.textContent = 'Me ' + Math.round(d.me);
+    n.tJu.textContent = d.ju == null ? 'Julia —' : 'Julia ' + Math.round(d.ju);
+    n.tipNote.textContent = run
+      ? 'In step for ' + (run.i1 - run.i0 + 1) * 5 + ' min'
+      : d.juSleep ? 'Julia asleep' : d.meSleep ? 'You were asleep' : d.ju == null ? 'No signal' : '';
+    n.tipNote.classList.toggle('step', !!run);
+    const h = n.tipNote.textContent ? 50 : 38;
+    n.tipBox.setAttribute('height', h);
+    const w = Math.max(n.tipTime.getComputedTextLength(), n.tMe.getComputedTextLength() + n.tJu.getComputedTextLength() + 14, n.tipNote.getComputedTextLength()) + 20;
+    n.tipBox.setAttribute('width', f1(w));
+    const tx = x + 12 + w > NIGHT.x1 ? x - 12 - w : x + 12;
+    const yTopOfLines = Math.min(nY(d.me), d.ju == null ? 999 : nY(d.ju));
+    const ty = yTopOfLines - h - 10 < NIGHT.yTop ? Math.max(nY(d.me), d.ju == null ? 0 : nY(d.ju)) + 10 : yTopOfLines - h - 10;
+    n.tip.setAttribute('transform', 'translate(' + f1(tx) + ' ' + f1(clamp(ty, 2, NIGHT.yBot - h)) + ')');
+  }
+  function hideMoment() { if (night) night.hov.classList.remove('on'); }
+
+  (() => {
+    const svg = $('nightChart');
+    const toIndex = (e) => {
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+      return Math.round(clamp((p.x - NIGHT.x0) / (NIGHT.x1 - NIGHT.x0), 0, 1) * (NIGHT.N - 1));
+    };
+    svg.addEventListener('pointermove', (e) => showMoment(toIndex(e)));
+    svg.addEventListener('pointerdown', (e) => showMoment(toIndex(e)));
+    svg.addEventListener('pointerleave', hideMoment);
+    svg.addEventListener('focus', () => showMoment(night ? night.idx : 0));
+    svg.addEventListener('blur', hideMoment);
+    svg.addEventListener('keydown', (e) => {
+      if (!night) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); showMoment(night.idx - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); showMoment(night.idx + 1); }
+    });
+  })();
 
   /* TAPS: a quiet thread of light — a messenger made of morse */
   const thread = $('thread');

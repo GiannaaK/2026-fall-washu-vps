@@ -148,12 +148,13 @@
 
         <!-- TONIGHT: the last six hours -->
         <div class="panel" id="panel-tonight" role="tabpanel" aria-labelledby="tab-tonight" hidden>
-          <svg id="nightChart" viewBox="0 0 504 186" role="img" aria-label="Both heart rates over the last six hours"></svg>
+          <svg id="nightChart" viewBox="0 0 504 176" tabindex="0" role="img" aria-label="Both heart rates over the last six hours. Hover, drag, or use the arrow keys to read a moment."></svg>
           <div class="legend">
             <span><i class="sw me"></i>Me</span>
             <span><i class="sw ju"></i>Julia</span>
             <span><i class="sw dotw"></i>In step</span>
             <span><i class="sw sleep"></i>Asleep</span>
+            <span class="hint">Hover or drag to read a moment</span>
           </div>
           <p class="summary" id="nightSummary"></p>
         </div>
