@@ -1,6 +1,6 @@
 /* ============================================================
    Standby Mode · Heartbeat Hourglass
-   Top half = me (red), bottom half = Julia (blue).
+   Top half = me (red), bottom half = my partner (blue).
    ============================================================ */
 (() => {
   'use strict';
@@ -29,6 +29,7 @@
 
   /* ---------- geometry of the hourglass ---------- */
   const G = { cx: 426, cy: 196, rIn: 29, rOut: 153, rLine: 176 };
+  const rods = [];
   const HALF = { top: { a0: -151, a1: -29, dir: -1 }, bottom: { a0: 29, a1: 151, dir: 1 } };
   const P = (r, a) => [G.cx + r * Math.cos((a * Math.PI) / 180), G.cy + r * Math.sin((a * Math.PI) / 180)];
   const arc = (r, a0, a1) => {
@@ -36,32 +37,34 @@
     return 'M' + f1(x0) + ' ' + f1(y0) + ' A' + f1(r) + ' ' + f1(r) + ' 0 0 1 ' + f1(x1) + ' ' + f1(y1);
   };
   /* the rings are a little wider than tall, like the Figma bands */
-  const ell = (ry) => 1.06 + 0.13 * (ry / G.rOut);
+  let stepFill = 0;
+  const ell = (ry) => lerp(1.06 + 0.13 * (ry / G.rOut), 1, stepFill);
 
   /* each band: a bright edge that sinks into black within `len` px */
+  /* each ring is a lit rim of colour over a dark, see-through half */
   const PAL = {
-    top: {
-      awake: { edgeOut: '#f0442c', edgeIn: '#c62b1a', mid: '#6a1108', len: 40 },
-      asleep: { edgeOut: '#7a2b22', edgeIn: '#5c1e17', mid: '#260806', len: 32 }
-    },
-    bottom: {
-      awake: { edgeOut: '#0c1dff', edgeIn: '#0a15ea', mid: '#0006a2', len: 46 },
-      asleep: { edgeOut: '#26308c', edgeIn: '#1d2673', mid: '#090d3a', len: 36 }
-    }
+    top: { awake: { edgeOut: '#ff5a3c', edgeIn: '#f0462c', len: 8, fill: 0.02 }, step: '#b49cff' },
+    bottom: { awake: { edgeOut: '#4a5cff', edgeIn: '#3a4cff', len: 9, fill: 0.02 }, step: '#b49cff' }
   };
+  /* asleep: the half turns monochrome */
+  const SLEEP = { edgeOut: '#a4a4a8', edgeIn: '#8a8a90', len: 7, fill: 0.01 };
+  /* in step: everything merges into one violet sphere, pink-lilac at the outer rings, lavender inside */
+  const STEP = { len: 20, fill: 0.1, outer: '#f3a9d8', inner: '#8f94ff' };
+  const stepColor = (i, n) => mixHex(STEP.outer, STEP.inner, n > 1 ? Math.min(i, n - 1) / (n - 1) : 0);
   const RIPPLE = { top: '#ff6a50', bottom: '#5a6cff' };
-  const mixHex = (a, b, t) => mix(a, b, t);
+  const toRgb = (c) => (c[0] === '#' ? hexRgb(c) : c.match(/\d+/g).map(Number));
+  const mixHex = (a, b, t) => { const A = toRgb(a), B = toRgb(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* ---------- people + states ---------- */
   const me = { key: 'me', name: 'Me', city: 'ST LOUIS', tz: 'America/Chicago', half: 'top', base: 76, target: 76, bpm: 76, mode: 'awake', phase: 0, lastBeat: -1e9, kick: 0, seed: 1.3, hourBeats: 0 };
-  const ju = { key: 'ju', name: 'Julia', city: 'NEW YORK', tz: 'America/New_York', half: 'bottom', base: 68, target: 68, bpm: 68, mode: 'awake', phase: 0.45, lastBeat: -1e9, kick: 0, seed: 4.1, hourBeats: 0 };
+  const ju = { key: 'ju', name: 'Partner', city: 'NEW YORK', tz: 'America/New_York', half: 'bottom', base: 68, target: 68, bpm: 68, mode: 'awake', phase: 0.45, lastBeat: -1e9, kick: 0, seed: 4.1, hourBeats: 0 };
   const other = (p) => (p === me ? ju : me);
 
   const PRESETS = {
     step: { label: 'In step', me: [72, 'awake'], ju: [72, 'awake'], lock: true },
     close: { label: 'Close', me: [76, 'awake'], ju: [68, 'awake'] },
     apart: { label: 'Far apart', me: [116, 'awake'], ju: [64, 'awake'] },
-    juAsleep: { label: 'Julia asleep', me: [74, 'awake'], ju: [52, 'asleep'] },
+    juAsleep: { label: 'Partner asleep', me: [74, 'awake'], ju: [52, 'asleep'] },
     bothAsleep: { label: 'Both asleep', me: [56, 'asleep'], ju: [50, 'asleep'] },
     noSignal: { label: 'No signal', me: [75, 'awake'], ju: [70, 'offline'] }
   };
@@ -77,6 +80,19 @@
   const codeOf = (marks) => marks.filter((m) => m !== ' ').map((m) => (m === 'dot' ? '.' : '-')).join('');
   const LIB = {};
   Object.keys(PATTERNS).forEach((w) => { LIB[codeOf(PATTERNS[w])] = w; });
+  /* codes the two of you make yourselves, kept on this device */
+  const BUILTIN = Object.keys(PATTERNS);
+  const STORE = 'heartbeat-hourglass-codes';
+  function addPattern(word, marks) { PATTERNS[word] = marks; LIB[codeOf(marks)] = word; }
+  function removePattern(word) { delete LIB[codeOf(PATTERNS[word])]; delete PATTERNS[word]; }
+  function saveCodes() {
+    try { localStorage.setItem(STORE, JSON.stringify(Object.keys(PATTERNS).filter((w) => !BUILTIN.includes(w)).map((w) => ({ word: w, marks: PATTERNS[w] })))); } catch (e) { /* storage may be off */ }
+  }
+  try {
+    (JSON.parse(localStorage.getItem(STORE) || '[]') || []).forEach((c) => {
+      if (c && typeof c.word === 'string' && Array.isArray(c.marks) && !PATTERNS[c.word] && !LIB[codeOf(c.marks)]) addPattern(c.word, c.marks);
+    });
+  } catch (e) { /* storage may be off */ }
   const glyphOf = (marks) => marks.map((m) => (m === ' ' ? ' ' : m === 'dot' ? '·' : '–')).join(' ').replace(/ {3}/g, '  ');
   const COOLDOWN = 15000; // prototype: 15 s (the real product: a few minutes)
 
@@ -85,6 +101,8 @@
   const device = $('device');
   const placeMe = $('placeMe');
   const placeJu = $('placeJu');
+  const nameMe = placeMe.querySelector('.name');
+  const nameJu = placeJu.querySelector('.name');
   const tapWord = $('tapWord');
   const whisperEl = $('whisper');
   const modesNav = $('modes');
@@ -111,6 +129,8 @@
 
   const defs = document.querySelector('#scene defs');
 
+
+
   /* halves: banded ellipses clipped to a wedge, each band with its own gradient */
   const halves = {};
   [['top', 'halfTop'], ['bottom', 'halfBottom']].forEach(([key, id]) => {
@@ -121,21 +141,26 @@
     const clip = make('clipPath', { id: 'wedge-' + key, clipPathUnits: 'userSpaceOnUse' }, defs);
     make('polygon', { points: [G.cx + ',' + G.cy, f1(lx) + ',' + f1(ly), f1(lx) + ',' + far, f1(rx) + ',' + far, f1(rx) + ',' + f1(ry)].join(' ') }, clip);
     const clipUrl = 'url(#wedge-' + key + ')';
+    /* ambient glow: soft coloured rims on their own blurred layer (redrawn only when rings change) */
+    const glow = make('g', { 'clip-path': clipUrl }, $('glowLayer'));
+    const glowRings = [];
+    for (let i = 0; i < 8; i++) glowRings.push(make('ellipse', { cx: G.cx, cy: G.cy, rx: 0, ry: 0, fill: 'none', 'stroke-width': 6 }, glow));
     const bandsG = make('g', { class: 'bands', 'clip-path': clipUrl }, g);
+    const ringsG = make('g', { id: 'rings-' + key }, bandsG);
     const bands = [];
     for (let i = 0; i < 8; i++) {
       const gid = 'band-' + key + '-' + i;
-      /* elliptical gradient that follows the band: bright rim, sinking to black inside */
+      /* elliptical gradient that follows the ring: a lit rim, see-through inside */
       const grad = make('radialGradient', { id: gid, cx: 0.5, cy: 0.5, r: 0.5 }, defs);
-      const stops = [0, 0.7, 1].map((o) => make('stop', { offset: o }, grad));
-      const el = make('ellipse', { cx: G.cx, cy: G.cy, rx: 0, ry: 0, fill: 'url(#' + gid + ')' }, bandsG);
-      bands.push({ el, grad, stops, r: 0, key: '' });
+      const stops = [0, 0.6, 0.85, 1].map((o) => make('stop', { offset: o }, grad));
+      const el = make('ellipse', { cx: G.cx, cy: G.cy, rx: 0, ry: 0, fill: 'url(#' + gid + ')' }, ringsG);
+      bands.push({ el, grad, stops, r: 0, last: {} });
     }
     /* soft shading: the bands dim as they fall toward the rods and the center */
     const sg = 'shade-' + key;
     const shade = make('linearGradient', { id: sg, gradientUnits: 'userSpaceOnUse', x1: G.cx, x2: G.cx, y1: f1(G.cy + H.dir * G.rOut), y2: G.cy }, defs);
-    [[0, 0], [0.4, 0.3], [0.78, 0.78], [1, 0.95]].forEach(([o, a]) => make('stop', { offset: o, 'stop-color': '#000', 'stop-opacity': a }, shade));
-    make('rect', { x: G.cx - 220, y: key === 'top' ? G.cy - 200 : G.cy, width: 440, height: 200, fill: 'url(#' + sg + ')' }, bandsG);
+    [[0, 0], [0.5, 0.25], [1, 0.7]].forEach(([o, a]) => make('stop', { offset: o, 'stop-color': '#000', 'stop-opacity': a }, shade));
+    const shadeRect = make('rect', { x: G.cx - 220, y: key === 'top' ? G.cy - 200 : G.cy, width: 440, height: 200, fill: 'url(#' + sg + ')' }, bandsG);
     const outline = make('ellipse', { class: 'outline', cx: G.cx, cy: G.cy, rx: f1(G.rOut * ell(G.rOut)), ry: G.rOut, 'clip-path': clipUrl }, g);
     const ripG = make('g', { 'clip-path': clipUrl }, g);
     const ripInner = make('g', { filter: 'url(#ripBlur)' }, ripG);
@@ -144,20 +169,54 @@
       const [ex, ey] = P(G.rLine, a);
       const d = 'M' + f1(ex) + ' ' + f1(ey) + ' L' + G.cx + ' ' + G.cy;
       const gid = 'rod-' + key + '-' + j;
-      const lg = make('linearGradient', { id: gid, gradientUnits: 'userSpaceOnUse', x1: f1(ex), y1: f1(ey), x2: G.cx, y2: G.cy }, defs);
-      make('stop', { offset: 0, 'stop-color': '#dcdcdc' }, lg);
-      make('stop', { offset: 0.6, 'stop-color': '#b4b4b4' }, lg);
-      make('stop', { offset: 1, 'stop-color': '#8a8a8a' }, lg);
-      make('path', { class: 'rod-shadow', d, filter: 'url(#shadowBlur)' }, g);
-      make('path', { class: 'rod', d, stroke: 'url(#' + gid + ')', filter: 'url(#rodGlow)' }, g);
-      make('path', { class: 'rod-hi', d }, g);
+      /* across the rod: bright edges and a clear middle, like a glass tube */
+      const len = Math.hypot(G.cx - ex, G.cy - ey);
+      const nx = -(G.cy - ey) / len, ny = (G.cx - ex) / len;
+      const mx = (ex + G.cx) / 2, my = (ey + G.cy) / 2, w = 1.1;
+      const across = make('linearGradient', { id: gid + '-x', gradientUnits: 'userSpaceOnUse', x1: f1(mx - nx * w), y1: f1(my - ny * w), x2: f1(mx + nx * w), y2: f1(my + ny * w) }, defs);
+      [[0, 0.75], [0.25, 0.12], [0.6, 0.04], [0.85, 0.25], [1, 0.6]].forEach(([o, a]) => make('stop', { offset: o, 'stop-color': '#ffffff', 'stop-opacity': a }, across));
+      /* along the rod: the core brightens toward the outer end */
+      const along = make('linearGradient', { id: gid, gradientUnits: 'userSpaceOnUse', x1: f1(ex), y1: f1(ey), x2: G.cx, y2: G.cy }, defs);
+      make('stop', { offset: 0, 'stop-color': '#ffffff', 'stop-opacity': 0.85 }, along);
+      make('stop', { offset: 1, 'stop-color': '#ffffff', 'stop-opacity': 0.3 }, along);
+      rods.push({ a, paths: [
+        make('path', { class: 'rod-shadow', d, filter: 'url(#shadowBlur)' }, g),
+        make('path', { class: 'rod-halo', d, stroke: 'url(#' + gid + '-x)' }, g),
+        make('path', { class: 'rod', d, stroke: 'url(#' + gid + ')' }, g)
+      ] });
     });
-    halves[key] = { g, bandsG, bands, outline, ripG: ripInner, ripples: [] };
+    halves[key] = { g, glow, glowRings, bandsG, shadeRect, bands, outline, ripG: ripInner, ripples: [] };
+  });
+
+  /* in step: a soft violet body behind everything, like one sphere of light */
+  const sphereBody = make('ellipse', { cx: G.cx, cy: G.cy, rx: f1(G.rOut * ell(G.rOut) + 4), ry: G.rOut + 4, fill: 'url(#sphereGrad)', opacity: 0 }, $('sphereLayer'));
+
+  /* in step: the empty sides fill with rings of light, completing one sphere */
+  [['left', 151, -151], ['right', -29, 29]].forEach(([key, aA, aB]) => {
+    const [x1, y1] = P(430, aA), [x2, y2] = P(430, aB);
+    const edgeX = key === 'left' ? G.cx - 440 : G.cx + 440;
+    const clip = make('clipPath', { id: 'wedge-' + key, clipPathUnits: 'userSpaceOnUse' }, defs);
+    make('polygon', { points: [G.cx + ',' + G.cy, f1(x1) + ',' + f1(y1), edgeX + ',' + f1(y1), edgeX + ',' + f1(y2), f1(x2) + ',' + f1(y2)].join(' ') }, clip);
+    const clipUrl = 'url(#wedge-' + key + ')';
+    const g = make('g', { class: 'side' }, $('halfSides'));
+    const glow = make('g', { 'clip-path': clipUrl }, $('glowLayer'));
+    const ringsG = make('g', { 'clip-path': clipUrl }, g);
+    const rings = [];
+    for (let i = 0; i < 8; i++) {
+      const gid = 'side-' + key + '-' + i;
+      const grad = make('radialGradient', { id: gid, cx: 0.5, cy: 0.5, r: 0.5 }, defs);
+      const stops = [[0, 0], [0.6, 0.14], [0.85, 0.8], [1, 1]].map(([o, a]) => make('stop', { offset: o, 'stop-color': '#eef0f6', 'stop-opacity': a }, grad));
+      const el = make('ellipse', { cx: G.cx, cy: G.cy, rx: 0, ry: 0, fill: 'url(#' + gid + ')', opacity: 0 }, ringsG);
+      const gr = make('ellipse', { cx: G.cx, cy: G.cy, rx: 0, ry: 0, fill: 'none', 'stroke-width': 7, stroke: '#e6e8f2', opacity: 0 }, glow);
+      rings.push({ el, gr, stops, r: 0 });
+    }
+    const ripG = make('g', { 'clip-path': clipUrl }, g);
+    halves[key] = { g, glow, rings, ripG: make('g', { filter: 'url(#ripBlur)' }, ripG), ripples: [] };
   });
 
   /* shared scale on the left: calm, no beating */
   /* shared scale on the left: each heart has its own mark — mine on the left
-     of the line, Julia's on the right — so they never hide each other */
+     of the line, my partner's on the right — so they never hide each other */
   const SC = { x: 80, y0: 65, y1: 341, sig: 11, off: 8.5, A: 16 };
   const ySc = (b) => SC.y0 + ((140 - clamp(b, 40, 140)) / 100) * (SC.y1 - SC.y0);
   const gScale = $('gScale');
@@ -236,8 +295,8 @@
   }
   function updateClock() {
     const now = new Date();
-    placeMe.textContent = fmtTime(now, me.tz) + ' · ' + me.city;
-    placeJu.textContent = fmtTime(now, ju.tz) + ' · ' + ju.city;
+    $('placeMeTime').textContent = fmtTime(now, me.tz) + ' · ' + me.city;
+    $('placeJuTime').textContent = fmtTime(now, ju.tz) + ' · ' + ju.city;
     if (now.getHours() !== curHour) {
       curHour = now.getHours();
       minuteLit.fill(false);
@@ -277,7 +336,7 @@
     p.hourBeats += 1;
     (p.beats || (p.beats = [])).push(now);
     if (p.beats.length > 10) p.beats.shift();
-    spawnRipple(p.half, p.mode === 'asleep' ? { op: 0.07, dur: 3.4 } : { op: 0.15, dur: 2.6 });
+    spawnRipple(p.half, p.mode === 'asleep' ? { op: 0.1, dur: 3.4, color: '#b0b0b6' } : stepFill > 0.5 ? { op: 0.28, dur: 2.6, color: PAL[p.half].step, width: 6 } : { op: 0.24, dur: 2.6, width: 6 });
     if (mode === 'state' && p === me) retrigger(stateOrb, 'beat');
     const o = other(p);
     if (o.mode !== 'offline' && p.mode !== 'offline' && now - o.lastBeat < 120) sharedBeat(now);
@@ -286,6 +345,9 @@
   let haloT0 = -1e9;
   function sharedBeat(now) {
     haloT0 = now;
+    if (stepFill > 0.5) {
+      ['top', 'bottom', 'left', 'right'].forEach((k) => spawnRipple(k, { color: '#efe4ff', op: 0.35, dur: 2.2, width: 4 }));
+    }
     const m = new Date().getMinutes();
     if (!minuteLit[m]) { minuteLit[m] = true; ticks[m].classList.add('lit'); }
     if (mode === 'time') {
@@ -337,39 +399,78 @@
     placeJu.style.transform = 'translateY(' + f1(gap) + 'px)';
     tapWord.style.transform = 'translateY(' + f1(gap) + 'px)';
 
+    stepFill = sync ? Math.min(1, stepFill + dt / 2.4) : Math.max(0, stepFill - dt * 1.2);
+    setA(null, sphereBody, 'opacity', Math.pow(stepFill, 1.5).toFixed(3));
+    setA(null, sphereBody, 'rx', f1(G.rOut * ell(G.rOut) + 4));
+    screen.classList.toggle('merged', stepFill > 0.55);
+    /* in step the rods pull back inside the sphere's outline */
+    const rodR = lerp(G.rLine, G.rOut - 6, Math.min(1, stepFill * 1.6));
+    rods.forEach((r) => {
+      const [ex, ey] = P(rodR, r.a);
+      const d = 'M' + f1(ex) + ' ' + f1(ey) + ' L' + G.cx + ' ' + G.cy;
+      r.paths.forEach((el) => setA(null, el, 'd', d));
+    });
     [me, ju].forEach((p) => updateHalf(p, dt, now));
+    updateSides(dt, now);
     updateScale(dt);
     updateDial(now);
     if (sheetOpen && activeTab === 'now') updateTraces(now);
     requestAnimationFrame(frame);
   }
 
+  /* only touch the DOM when a value really changes */
+  const setA = (cache, el, name, val) => { const c = el._c || (el._c = {}); if (c[name] !== val) { c[name] = val; el.setAttribute(name, val); } };
+  const c0 = (h) => h._c || (h._c = {});
   function updateHalf(p, dt, now) {
     const h = halves[p.half];
-    const H = HALF[p.half];
     const off = p.mode === 'offline';
     const n = off ? 0 : clamp(Math.round(p.base / 14) + 1, 4, 8);
-    const pal = PAL[p.half][p.mode === 'asleep' ? 'asleep' : 'awake'];
+    const A = PAL[p.half].awake;
+    /* fade smoothly into and out of sleep */
+    p.sleepT = lerp(p.sleepT || 0, p.mode === 'asleep' ? 1 : 0, Math.min(1, dt * 1.4));
+    const sl = p.sleepT;
+    /* the name label goes monochrome with its person */
+    const nameEl = p.half === 'top' ? nameMe : nameJu;
+    setA(null, nameEl, 'style', 'color:' + mixHex(p.half === 'top' ? '#ff5a44' : '#6a7aff', '#9a9aa0', sl));
     h.bands.forEach((b, i) => {
       const target = i < n ? G.rOut * (1 - 0.65 * Math.pow(i / n, 1.24)) : 0;
       b.r = Math.abs(target - b.r) < 0.05 ? target : b.r + (target - b.r) * Math.min(1, dt * 3);
-      if (b.r < 1) { b.el.setAttribute('ry', 0); b.el.setAttribute('rx', 0); return; }
-      b.el.setAttribute('rx', f1(b.r * ell(b.r)));
-      b.el.setAttribute('ry', f1(b.r));
-      const o0 = Math.max(0, 1 - pal.len / b.r);
-      b.stops[0].setAttribute('offset', o0.toFixed(3));
-      b.stops[1].setAttribute('offset', Math.max(o0, 1 - (0.32 * pal.len) / b.r).toFixed(3));
-      const key = p.mode + '|' + n;
-      if (b.key !== key) {
-        b.key = key;
-        b.stops[0].setAttribute('stop-color', '#000000');
-        b.stops[1].setAttribute('stop-color', pal.mid);
-        b.stops[2].setAttribute('stop-color', mixHex(pal.edgeOut, pal.edgeIn, n > 1 ? Math.min(i, n - 1) / (n - 1) : 0));
-      }
+      const c = b.last;
+      const gr = h.glowRings[i];
+      if (b.r < 1) { setA(c, b.el, 'ry', '0'); setA(c, b.el, 'rx', '0'); setA(c, gr, 'rx', '0'); setA(c, gr, 'ry', '0'); return; }
+      setA(c, b.el, 'rx', f1(b.r * ell(b.r)));
+      setA(c, b.el, 'ry', f1(b.r));
+      setA(c, gr, 'rx', f1(b.r * ell(b.r)));
+      setA(c, gr, 'ry', f1(b.r));
+      /* in step, rings turn violet from the innermost outward */
+      const t = n ? clamp(stepFill * (n + 1) - (n - 1 - Math.min(i, n - 1)), 0, 1) : 0;
+      const k = n > 1 ? Math.min(i, n - 1) / (n - 1) : 0;
+      const len = lerp(lerp(A.len, SLEEP.len, sl), STEP.len, t);
+      const fill = lerp(lerp(A.fill, SLEEP.fill, sl), STEP.fill, t);
+      const awake = mixHex(A.edgeOut, A.edgeIn, k);
+      const mono = mixHex(SLEEP.edgeOut, SLEEP.edgeIn, k);
+      const rim = mixHex(mixHex(awake, mono, sl), stepColor(i, n), t);
+      const o0 = Math.max(0, 1 - len / b.r);
+      setA(c, b.stops[0], 'offset', o0.toFixed(3));
+      setA(c, b.stops[1], 'offset', Math.max(o0, 1 - (0.45 * len) / b.r).toFixed(3));
+      setA(c, b.stops[2], 'offset', Math.max(o0, 1 - (0.12 * len) / b.r).toFixed(3));
+      [0, 1, 2, 3].forEach((q) => setA(c, b.stops[q], 'stop-color', rim));
+      setA(c, b.stops[0], 'stop-opacity', '0');
+      setA(c, b.stops[1], 'stop-opacity', (0.1 + fill).toFixed(3));
+      setA(c, b.stops[2], 'stop-opacity', '0.65');
+      setA(c, b.stops[3], 'stop-opacity', '1');
+      setA(c, gr, 'stroke', rim);
     });
-    h.bandsG.style.opacity = off ? 0 : p.mode === 'asleep' ? 0.8 : 1;
+    h.bandsG.style.opacity = off ? 0 : lerp(lerp(0.5, 0.3, sl), 1, stepFill).toFixed(3);
+    setA(c0(h), h.glow, 'opacity', (off ? 0 : lerp(lerp(0.5, 0.18, sl), 0.95, stepFill)).toFixed(2));
+    setA(c0(h), h.glow, 'transform', h.g.getAttribute('transform') || '');
+    h.shadeRect.style.opacity = 1 - 0.85 * stepFill;
     h.outline.style.opacity = off ? 0.6 : 0;
 
+    updateRipples(h, now);
+  }
+
+  function updateRipples(h, now) {
     for (let i = h.ripples.length - 1; i >= 0; i--) {
       const r = h.ripples[i];
       const k = (now - r.t0) / r.dur;
@@ -379,6 +480,37 @@
       r.el.setAttribute('ry', f1(ry));
       r.el.style.opacity = r.op * (k < 0.15 ? k / 0.15 : Math.pow((1 - k) / 0.85, 1.4));
     }
+  }
+
+  /* the sides light ring by ring, from the center outward, as the hearts fall in step */
+  function updateSides(dt, now) {
+    const n = clamp(Math.round(me.base / 14) + 1, 4, 8);
+    const len = 18;
+    ['left', 'right'].forEach((key) => {
+      const s = halves[key];
+      s.rings.forEach((ring, i) => {
+        const target = i < n ? G.rOut * (1 - 0.65 * Math.pow(i / n, 1.24)) : 0;
+        ring.r = Math.abs(target - ring.r) < 0.05 ? target : ring.r + (target - ring.r) * Math.min(1, dt * 3);
+        const t = i < n ? clamp(stepFill * (n + 1) - (n - 1 - i), 0, 1) : 0;
+        const vis = t > 0.001 && ring.r > 1;
+        setA(null, ring.el, 'opacity', vis ? t.toFixed(3) : '0');
+        setA(null, ring.gr, 'opacity', vis ? (0.9 * t).toFixed(3) : '0');
+        if (!vis) return;
+        const rx = f1(ring.r * ell(ring.r)), ry = f1(ring.r);
+        setA(null, ring.el, 'rx', rx);
+        setA(null, ring.el, 'ry', ry);
+        setA(null, ring.gr, 'rx', rx);
+        setA(null, ring.gr, 'ry', ry);
+        const o0 = Math.max(0, 1 - len / ring.r);
+        setA(null, ring.stops[0], 'offset', o0.toFixed(3));
+        setA(null, ring.stops[1], 'offset', Math.max(o0, 1 - (0.45 * len) / ring.r).toFixed(3));
+        setA(null, ring.stops[2], 'offset', Math.max(o0, 1 - (0.12 * len) / ring.r).toFixed(3));
+        const col = stepColor(i, n);
+        ring.stops.forEach((st) => setA(null, st, 'stop-color', col));
+        setA(null, ring.gr, 'stroke', col);
+      });
+      updateRipples(s, now);
+    });
   }
 
   const gauss = (y, yc) => Math.exp(-Math.pow((y - yc) / SC.sig, 2));
@@ -527,12 +659,12 @@
       entry.status = 'Waiting';
       tap.queue.push(entry);
       whisper(ju.mode === 'asleep'
-        ? 'Julia’s asleep. Your ' + (word ? '“' + word + '”' : 'tap') + ' will wait until she wakes.'
-        : 'Julia has no signal. Your tap will wait for her.', 5500);
+        ? 'Your partner’s asleep. Your ' + (word ? '“' + word + '”' : 'tap') + ' will wait until they wake.'
+        : 'Your partner has no signal. Your tap will wait for them.', 5500);
     } else {
       entry.status = 'Delivered';
       echo(marks, '#ff8a7a');
-      whisper('Sent ' + (word ? '“' + word + '”' : glyphOf(marks)) + '. It flashes in your half of Julia’s screen, at your pace.', 5000);
+      whisper('Sent ' + (word ? '“' + word + '”' : glyphOf(marks)) + '. It flashes in your half of your partner’s screen, at your pace.', 5000);
     }
     log.unshift(entry);
     renderThread(true);
@@ -544,11 +676,11 @@
     if (!deliverable()) {
       entry.status = 'Waiting';
       tap.queue.push(entry);
-      whisper('Julia ' + (ju.mode === 'asleep' ? 'is asleep' : 'has no signal') + '. Your heartbeat will reach her later.', 5000);
+      whisper('Your partner ' + (ju.mode === 'asleep' ? 'is asleep' : 'has no signal') + '. Your heartbeat will reach them later.', 5000);
     } else {
       entry.status = 'Delivered';
       echo(['dot', 'dot', 'dot', 'dot', 'dot', 'dot'], '#ff8a7a');
-      whisper('Sending your live heartbeat into Julia’s half.', 4500);
+      whisper('Sending your live heartbeat into your partner’s half.', 4500);
     }
     hint.textContent = 'SENT';
     hint.style.fill = '#ffffff';
@@ -563,14 +695,14 @@
     tap.queue.forEach((e) => { e.status = 'Delivered'; });
     tap.queue = [];
     if (first.marks) echo(first.marks, '#ff8a7a');
-    whisper('Julia’s back. Your ' + (first.word ? '“' + first.word + '”' : 'tap') + ' was delivered.', 5000);
+    whisper('Your partner’s back. Your ' + (first.word ? '“' + first.word + '”' : 'tap') + ' was delivered.', 5000);
     renderThread();
   }
 
-  /* Julia taps you: it plays in her half, at her pace */
+  /* Your partner taps you: it plays in their half, at their pace */
   let wordTimer = null;
   function receiveTap(word) {
-    if (ju.mode === 'offline') { whisper('Julia has no signal right now.'); return; }
+    if (ju.mode === 'offline') { whisper('Your partner has no signal right now.'); return; }
     const marks = PATTERNS[word];
     recvG.innerHTML = '';
     const els = layoutMarks(marks, 90).map((d) => make('path', { class: 'mark rm', d }, recvG));
@@ -658,7 +790,7 @@
   });
   sheet.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
-    const f = Array.from(sheet.querySelectorAll('button')).filter((b) => b.tabIndex !== -1);
+    const f = Array.from(sheet.querySelectorAll('button, input')).filter((b) => b.tabIndex !== -1 && b.offsetParent !== null);
     const i = f.indexOf(document.activeElement);
     if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
@@ -697,7 +829,7 @@
   function updateNow() {
     const now = new Date();
     $('dMeWhere').textContent = 'ME · ' + me.city + ' · ' + fmtTime(now, me.tz);
-    $('dJuWhere').textContent = 'JULIA · ' + ju.city + ' · ' + fmtTime(now, ju.tz);
+    $('dJuWhere').textContent = 'PARTNER · ' + ju.city + ' · ' + fmtTime(now, ju.tz);
     $('dMeBpm').textContent = me.mode === 'offline' ? '—' : Math.round(me.bpm);
     $('dJuBpm').textContent = ju.mode === 'offline' ? '—' : Math.round(ju.bpm);
     $('dMeState').textContent = stateWord[me.mode];
@@ -883,8 +1015,8 @@
       const mid = data[Math.round((best.i0 + best.i1) / 2)].t;
       s = 'Longest stretch in step: about ' + (best.i1 - best.i0 + 1) * 5 + ' minutes, around ' + fmtTime(timeAt(mid), me.tz) + '.';
     }
-    if (PRESETS[preset].ju[1] === 'asleep') s += ' Julia has been asleep for the last hour.';
-    if (PRESETS[preset].ju[1] === 'offline') s += ' Julia’s signal dropped a few minutes ago.';
+    if (PRESETS[preset].ju[1] === 'asleep') s += ' Your partner has been asleep for the last hour.';
+    if (PRESETS[preset].ju[1] === 'offline') s += ' Your partner’s signal dropped a few minutes ago.';
     $('nightSummary').textContent = s;
   }
 
@@ -913,10 +1045,10 @@
     }
     n.tipTime.textContent = fmtTime(timeAt(d.t), me.tz) + (d.t > 0.995 ? ' · now' : '');
     n.tMe.textContent = 'Me ' + Math.round(d.me);
-    n.tJu.textContent = d.ju == null ? 'Julia —' : 'Julia ' + Math.round(d.ju);
+    n.tJu.textContent = d.ju == null ? 'Partner —' : 'Partner ' + Math.round(d.ju);
     n.tipNote.textContent = run
       ? 'In step for ' + (run.i1 - run.i0 + 1) * 5 + ' min'
-      : d.juSleep ? 'Julia asleep' : d.meSleep ? 'You were asleep' : d.ju == null ? 'No signal' : '';
+      : d.juSleep ? 'Partner asleep' : d.meSleep ? 'You were asleep' : d.ju == null ? 'No signal' : '';
     n.tipNote.classList.toggle('step', !!run);
     const h = n.tipNote.textContent ? 50 : 38;
     n.tipBox.setAttribute('height', h);
@@ -977,6 +1109,17 @@
     thread.innerHTML = '';
     const items = log.slice(0, 12).reverse();
     items.forEach((e, idx) => {
+      if (e.kind === 'code') {
+        const li = document.createElement('li');
+        li.className = 'msg sys' + (playNewest && idx === items.length - 1 ? ' new' : '');
+        const line = document.createElement('div');
+        line.className = 'sys-line';
+        line.appendChild(document.createTextNode('New shared code · “' + e.word + '”'));
+        line.appendChild(morseInline(e.marks));
+        li.appendChild(line);
+        thread.appendChild(li);
+        return;
+      }
       const li = document.createElement('li');
       li.className = 'msg ' + e.dir + (e.status === 'Waiting' ? ' waiting' : '');
       const bubble = document.createElement('div');
@@ -999,18 +1142,144 @@
     thread.scrollTop = thread.scrollHeight;
   }
   /* tap back with one of your shared patterns */
-  document.querySelectorAll('.quick').forEach((b) => b.addEventListener('click', () => {
+  /* the codes, as chips: on the screen in TAP mode, and as "tap back" buttons */
+  const quickRow = $('quickRow');
+  const screenPatterns = document.querySelector('.patterns');
+  function morseInline(marks) {
+    const w = document.createElement('span');
+    w.className = 'morse';
+    marks.forEach((k) => {
+      const m = document.createElement(k === ' ' ? 'span' : 'i');
+      m.className = k === ' ' ? 'lg' : 'm ' + k;
+      w.appendChild(m);
+    });
+    return w;
+  }
+  function renderPatterns() {
+    screenPatterns.innerHTML = '';
+    Object.keys(PATTERNS).slice(0, 6).forEach((word) => {
+      const c = document.createElement('span');
+      c.textContent = word;
+      const b = document.createElement('b');
+      b.textContent = glyphOf(PATTERNS[word]);
+      c.appendChild(b);
+      screenPatterns.appendChild(c);
+    });
+    quickRow.innerHTML = '';
+    Object.keys(PATTERNS).forEach((word) => {
+      const btn = document.createElement('button');
+      btn.className = 'quick';
+      btn.dataset.word = word;
+      btn.setAttribute('aria-label', 'Send ' + word);
+      btn.appendChild(morseInline(PATTERNS[word]));
+      btn.appendChild(document.createTextNode(word));
+      quickRow.appendChild(btn);
+      if (!BUILTIN.includes(word)) {
+        const del = document.createElement('button');
+        del.className = 'quick-del';
+        del.dataset.del = word;
+        del.setAttribute('aria-label', 'Delete the code ' + word);
+        del.textContent = '×';
+        quickRow.appendChild(del);
+      }
+    });
+    const add = document.createElement('button');
+    add.className = 'quick add';
+    add.id = 'newCode';
+    add.textContent = '+ New code';
+    quickRow.appendChild(add);
+  }
+  quickRow.addEventListener('click', (e) => {
+    const del = e.target.closest('.quick-del');
+    if (del) {
+      removePattern(del.dataset.del);
+      saveCodes();
+      renderPatterns();
+      composerNote.textContent = '“' + del.dataset.del + '” was removed.';
+      return;
+    }
+    const btn = e.target.closest('.quick');
+    if (!btn) return;
+    if (btn.id === 'newCode') { openEditor(); return; }
     const now = performance.now();
     if (now < tap.cooldownUntil) {
       composerNote.textContent = 'Next tap in ' + Math.ceil((tap.cooldownUntil - now) / 1000) + ' s';
       return;
     }
     clearTimeout(tap.idle);
-    tap.marks = PATTERNS[b.dataset.word].slice();
+    tap.marks = PATTERNS[btn.dataset.word].slice();
     composerNote.textContent = '';
     renderMine();
     sendMarks();
-  }));
+  });
+
+  /* make a new code together */
+  const editor = $('codeEditor');
+  const composer = document.querySelector('.composer');
+  const ceName = $('ceName');
+  const cePreview = $('cePreview');
+  const ceNote = $('ceNote');
+  let draft = [];
+  const CE_HINT = 'Saved codes are shared with your partner.';
+  function drawDraft() {
+    cePreview.innerHTML = '';
+    if (!draft.length) {
+      const p = document.createElement('span');
+      p.className = 'ce-empty';
+      p.textContent = 'Add dots and dashes';
+      cePreview.appendChild(p);
+    } else {
+      cePreview.appendChild(morseInline(draft));
+    }
+    cePreview.setAttribute('aria-label', draft.length ? 'Pattern: ' + glyphOf(draft) : 'No pattern yet');
+  }
+  function openEditor() {
+    draft = [];
+    ceName.value = '';
+    ceNote.textContent = CE_HINT;
+    ceNote.classList.remove('warn');
+    drawDraft();
+    editor.hidden = false;
+    composer.hidden = true;
+    ceName.focus();
+  }
+  function closeEditor() {
+    editor.hidden = true;
+    composer.hidden = false;
+    $('newCode') && $('newCode').focus();
+  }
+  editor.addEventListener('click', (e) => {
+    const k = e.target.closest('.ce-key');
+    if (!k) return;
+    const key = k.dataset.k;
+    const marksOnly = draft.filter((m) => m !== ' ').length;
+    if (key === 'undo') draft.pop();
+    else if (key === 'gap') { if (draft.length && draft[draft.length - 1] !== ' ') draft.push(' '); }
+    else if (marksOnly < 8) draft.push(key);
+    drawDraft();
+  });
+  $('ceCancel').addEventListener('click', closeEditor);
+  $('ceSave').addEventListener('click', () => {
+    const word = ceName.value.trim().toLowerCase();
+    while (draft[draft.length - 1] === ' ') draft.pop();
+    const warn = (msg) => { ceNote.textContent = msg; ceNote.classList.add('warn'); };
+    if (!word) return warn('Give the code a meaning first.');
+    if (PATTERNS[word]) return warn('You already have a code for “' + word + '”.');
+    if (!draft.some((m) => m !== ' ')) return warn('Add at least one dot or dash.');
+    const taken = LIB[codeOf(draft)];
+    if (taken) return warn('That pattern already means “' + taken + '”.');
+    addPattern(word, draft.slice());
+    saveCodes();
+    renderPatterns();
+    log.unshift({ t: new Date(), dir: 'out', kind: 'code', word, marks: draft.slice(), glyph: glyphOf(draft), status: 'Shared' });
+    renderThread(true);
+    closeEditor();
+  });
+  editor.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); closeEditor(); }
+    if (e.key === 'Enter' && e.target === ceName) { e.preventDefault(); $('ceSave').click(); }
+  });
+  renderPatterns();
 
   /* ============================================================
      Presets (prototype controls)
@@ -1033,7 +1302,11 @@
     ju.target = pr.ju[0]; ju.mode = pr.ju[1];
     lock = !!pr.lock;
     if (first) { me.base = me.target; ju.base = ju.target; me.sc.y = ySc(me.base); ju.sc.y = ySc(ju.base); }
-    [me, ju].forEach((p) => { p.sc.knob.setAttribute('class', 'knob ' + p.key + ' ' + p.mode); });
+    [me, ju].forEach((p) => {
+      p.sc.knob.setAttribute('class', 'knob ' + p.key + ' ' + p.mode);
+      p.sc.bump.setAttribute('class', 'bump ' + p.key + ' ' + p.mode);
+      p.sc.glow.setAttribute('fill', p.mode === 'asleep' ? 'url(#kGlowGrey)' : p === me ? 'url(#kGlowMe)' : 'url(#kGlowJu)');
+    });
     placeJu.classList.toggle('is-off', ju.mode === 'offline');
     placeMe.classList.toggle('is-off', me.mode === 'offline');
     Object.keys(presetBtns).forEach((key) => presetBtns[key].setAttribute('aria-pressed', String(key === k)));
@@ -1049,7 +1322,7 @@
      ============================================================ */
   let spaceDown = false;
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { closeSheet(); return; }
+    if (e.key === 'Escape') { if (!editor.hidden) { closeEditor(); return; } closeSheet(); return; }
     if (sheetOpen) return;
     const onControl = e.target.closest && e.target.closest('.screen button') && e.target !== dialHit;
     if (e.code === 'Space' && !onControl) {

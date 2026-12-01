@@ -9,8 +9,9 @@
   --ink: #e8e8e8;
   --mute: #9a9a9a;
   --line: #2a2a2e;
-  --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* SF Pro on Apple devices; the closest system face elsewhere */
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
+  --cond: var(--sans);
 }
 
 * { box-sizing: border-box; }
@@ -68,9 +69,10 @@ button { font: inherit; color: inherit; }
   transition: opacity 0.8s ease;
 }
 /* glass edge rods */
-.rod-shadow { fill: none; stroke: #000; stroke-width: 15; stroke-linecap: round; opacity: 1; }
-.rod { fill: none; stroke-width: 1.7; stroke-linecap: round; }
-.rod-hi { fill: none; stroke: rgba(255, 255, 255, 0.4); stroke-width: 0.5; stroke-linecap: round; }
+/* thin glass rods: a soft shadow, a faint translucent body, a fine bright core and highlight */
+.rod-shadow { fill: none; stroke: #000; stroke-width: 4; stroke-linecap: round; opacity: 0.45; }
+.rod-halo { fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.rod { fill: none; stroke-width: 0.3; stroke-linecap: round; }
 
 /* ---------- shared scale (left) ---------- */
 .scale-num { font: 300 11px var(--sans); fill: #9a9a9a; text-anchor: end; }
@@ -108,7 +110,7 @@ button { font: inherit; color: inherit; }
 .tap-track { fill: none; stroke: #242424; stroke-width: 2; }
 .tap-prog { fill: none; stroke: #ff5a46; stroke-width: 2; stroke-linecap: round; }
 .tap-thresh { stroke: #9a9a9a; stroke-width: 1.2; }
-.dial-hint { font: 500 8px var(--cond); letter-spacing: 0.14em; fill: #9a9a9a; text-anchor: middle; }
+.dial-hint { font: 500 6.5px var(--cond); letter-spacing: 0.14em; fill: #9a9a9a; text-anchor: middle; }
 
 .mark { fill: none; stroke-width: 4; stroke-linecap: round; transition: opacity 0.8s; }
 .mark.mine { stroke: #ffd2ca; }
@@ -124,14 +126,20 @@ button { font: inherit; color: inherit; }
 .place {
   position: absolute;
   right: 587px;
-  font: 400 13px var(--cond);
-  letter-spacing: 0.04em;
+  font: 400 10px var(--cond);
+  letter-spacing: 0.03em;
   color: #8f8f8f;
   white-space: nowrap;
   transition: color 0.6s;
 }
-.place-me { top: 101px; }
-.place-ju { top: 271px; }
+.place { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.place .name { font: 500 10px var(--sans); letter-spacing: 0.02em; }
+.place .name.me { color: #ff5a44; }
+.place .name.ju { color: #6a7aff; }
+.place.is-off .name { opacity: 0.5; }
+.place-me { top: 88px; }
+.place-ju { top: 258px; }
+#glowLayer { position: absolute; inset: 0; width: 852px; height: 393px; filter: blur(7px); will-change: transform; pointer-events: none; }
 .place.is-off { color: #5a5a5a; }
 .tap-word {
   position: absolute;
@@ -199,7 +207,7 @@ button { font: inherit; color: inherit; }
 .mode:hover .pill,
 .mode:hover .c { border-color: rgba(255, 255, 255, 0.38); }
 
-/* STATE: an eclipse — a dark orb lit red from above (me) and blue from below (Julia) */
+/* STATE: an eclipse — a dark orb lit red from above (me) and blue from below (partner) */
 .g-state .eclipse {
   width: 22px;
   height: 22px;
@@ -253,8 +261,8 @@ button { font: inherit; color: inherit; }
   left: 70px;
   top: 50%;
   transform: translate(-4px, -50%);
-  font: 500 10px var(--cond);
-  letter-spacing: 0.16em;
+  font: 500 8px var(--cond);
+  letter-spacing: 0.14em;
   color: #9a9a9a;
   opacity: 0;
   transition: opacity 0.25s, transform 0.25s;
@@ -316,8 +324,8 @@ button { font: inherit; color: inherit; }
 .screen[data-mode="tap"] .patterns { opacity: 1; }
 .patterns span,
 .pattern-row span {
-  font: 400 11px var(--cond);
-  letter-spacing: 0.06em;
+  font: 400 9px var(--cond);
+  letter-spacing: 0.04em;
   color: #a6a6a6;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
@@ -332,7 +340,7 @@ button { font: inherit; color: inherit; }
   left: 620px;
   top: 330px;
   width: 215px;
-  font: 300 11px/1.45 var(--sans);
+  font: 300 9.5px/1.45 var(--sans);
   color: #c4c4c4;
   opacity: 0;
   transform: translateY(4px);
@@ -610,3 +618,98 @@ kbd { font: 500 11px var(--sans); color: #ddd; background: #26262a; border: 1px 
   .mode.is-active .g-tap .dash,
   .tick.now { animation: none; }
 }
+
+/* ---------- tap-back row + your own codes ---------- */
+.quick-row { display: contents; }
+.quick-del {
+  width: 22px;
+  height: 34px;
+  margin-left: -6px;
+  border: 0;
+  background: none;
+  color: #8c8c8c;
+  font: 400 15px var(--sans);
+  cursor: pointer;
+}
+.quick-del:hover { color: #e6e6e6; }
+.quick.add { color: #e6e6e6; border-style: dashed; border-color: rgba(255, 255, 255, 0.25); background: none; }
+.quick.add:hover { border-color: rgba(255, 255, 255, 0.5); }
+
+.code-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.code-editor[hidden], .composer[hidden] { display: none; }
+.ce-row { display: flex; align-items: center; gap: 10px; }
+.ce-name {
+  flex: 1;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.35);
+  color: #f2f2f2;
+  font: 400 13px var(--sans);
+  outline: none;
+}
+.ce-name::placeholder { color: #7a7a7a; }
+.ce-name:focus { border-color: rgba(255, 255, 255, 0.4); }
+.ce-preview {
+  flex: 1;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ce-preview .m { background: linear-gradient(180deg, #ffc0b4, #ff5a44 55%, #a8251a); box-shadow: 0 0 8px rgba(255, 65, 48, 0.4); }
+.ce-empty { font: 300 12px var(--sans); color: #7a7a7a; }
+.ce-keys { display: flex; gap: 6px; }
+.ce-key, .ce-btn {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 17px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  color: #d6d6d6;
+  font: 400 12px var(--sans);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ce-key .m { background: #ff7a66; box-shadow: none; height: 5px; border-radius: 3px; }
+.ce-key .m.dot { width: 5px; }
+.ce-key .m.dash { width: 13px; }
+.ce-key:hover, .ce-btn:hover { border-color: rgba(255, 255, 255, 0.32); }
+.ce-foot { justify-content: flex-end; }
+.ce-note { flex: 1; font: 300 11px/1.4 var(--sans); color: #9a9a9a; }
+.ce-note.warn { color: #ffb4a6; }
+.ce-btn { background: #f0f0f0; color: #111; border-color: #f0f0f0; font-weight: 500; }
+.ce-btn.ghost { background: none; color: #d6d6d6; border-color: rgba(255, 255, 255, 0.18); font-weight: 400; }
+.ce-key:focus-visible, .ce-btn:focus-visible, .quick-del:focus-visible { outline: 1px solid #7a7a7a; outline-offset: 2px; }
+
+/* a saved code shows in the thread as a quiet centred note */
+.msg.sys { align-self: center; max-width: 100%; align-items: center; }
+.sys-line { display: flex; align-items: center; gap: 10px; font: 300 11px var(--sans); color: #a8a8a8; padding: 4px 12px; border-radius: 12px; border: 1px dashed rgba(255, 255, 255, 0.14); }
+.sys-line .morse { gap: 3px; }
+.sys-line .m { height: 5px; border-radius: 3px; background: #e6e6e6; box-shadow: 0 0 5px rgba(255, 255, 255, 0.5); }
+.sys-line .m.dot { width: 5px; }
+.sys-line .m.dash { width: 13px; }
+.sys-line .lg { width: 4px; }
+
+/* asleep: the scale mark turns monochrome too */
+.knob.asleep { fill: url(#knobGrey); opacity: 0.6; }
+.bump.asleep { stroke: #9a9aa0; }
+/* in step: the edge lines melt away so the halves read as one sphere */
+.rod-shadow, .rod-halo, .rod { transition: opacity 1.2s ease; }
+.screen.merged .rod-shadow { opacity: 0.1; }
+.screen.merged .rod-halo, .screen.merged .rod { opacity: 0.35; }

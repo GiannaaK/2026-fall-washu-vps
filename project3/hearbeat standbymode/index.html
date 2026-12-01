@@ -4,9 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Standby Mode · Heartbeat Hourglass</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500&family=Inter:wght@200;300;400;500&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,6 +13,7 @@
   <div class="device" id="device">
     <div class="screen" id="screen" data-mode="state">
 
+      <svg id="glowLayer" viewBox="0 0 852 393" aria-hidden="true"></svg>
       <svg id="scene" viewBox="0 0 852 393" aria-hidden="true">
         <defs>
           <filter id="rodGlow" x="-20%" y="-20%" width="140%" height="140%">
@@ -47,22 +45,37 @@
             <stop offset="0.45" stop-color="#3a4cff"></stop>
             <stop offset="1" stop-color="#16209c"></stop>
           </radialGradient>
+          <radialGradient id="sphereGrad" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#05051a" stop-opacity="0"></stop>
+            <stop offset="0.45" stop-color="#2a2a7a" stop-opacity="0"></stop>
+            <stop offset="0.78" stop-color="#6c6ee0" stop-opacity="0.22"></stop>
+            <stop offset="0.94" stop-color="#b9a0f0" stop-opacity="0.4"></stop>
+            <stop offset="1" stop-color="#f3a9d8" stop-opacity="0"></stop>
+          </radialGradient>
+          <radialGradient id="knobGrey" cx="0.5" cy="0.5" fx="0.36" fy="0.3" r="0.6">
+            <stop offset="0" stop-color="#f2f2f4"></stop>
+            <stop offset="0.45" stop-color="#9a9aa0"></stop>
+            <stop offset="1" stop-color="#4a4a50"></stop>
+          </radialGradient>
+          <radialGradient id="kGlowGrey"><stop offset="0" stop-color="#c8c8cc" stop-opacity="0.5"></stop><stop offset="1" stop-color="#c8c8cc" stop-opacity="0"></stop></radialGradient>
           <radialGradient id="kGlowMe"><stop offset="0" stop-color="#ff5a40" stop-opacity="0.85"></stop><stop offset="0.45" stop-color="#ff4130" stop-opacity="0.35"></stop><stop offset="1" stop-color="#ff4130" stop-opacity="0"></stop></radialGradient>
           <radialGradient id="kGlowJu"><stop offset="0" stop-color="#4a5cff" stop-opacity="0.95"></stop><stop offset="0.45" stop-color="#3a4cff" stop-opacity="0.4"></stop><stop offset="1" stop-color="#3a4cff" stop-opacity="0"></stop></radialGradient>
         </defs>
         <g id="gScale"></g>
+        <g id="sphereLayer"></g>
+        <g id="halfSides"></g>
         <g id="halfTop"></g>
         <g id="halfBottom"></g>
         <g id="gDial"></g>
       </svg>
 
       <!-- City + local time sit on the outer end of each person's edge line -->
-      <div class="place place-me" id="placeMe">11:05 PM · ST LOUIS</div>
-      <div class="place place-ju" id="placeJu">12:05 AM · NEW YORK</div>
+      <div class="place place-me" id="placeMe"><span class="name me">ME</span><span id="placeMeTime">11:05 PM · ST LOUIS</span></div>
+      <div class="place place-ju" id="placeJu"><span class="name ju">Partner</span><span id="placeJuTime">12:05 AM · NEW YORK</span></div>
       <div class="tap-word" id="tapWord" aria-live="polite"></div>
 
       <!-- Center dial: hold to tap -->
-      <button class="dial-hit" id="dialHit" aria-label="Hold the center to tap Julia. Quick tap is a dot, hold is a dash, hold three seconds sends your heartbeat."></button>
+      <button class="dial-hit" id="dialHit" aria-label="Hold the center to tap your partner. Quick tap is a dot, hold is a dash, hold three seconds sends your heartbeat."></button>
 
       <!-- Mode buttons: the shape says what the mode shows -->
       <nav class="modes intro" id="modes" aria-label="Screen modes">
@@ -82,11 +95,7 @@
         </button>
       </nav>
 
-      <div class="patterns" aria-hidden="true">
-        <span>hi<b>· ·</b></span>
-        <span>goodnight<b>– – · – ·</b></span>
-        <span>call me<b>– · – ·</b></span>
-      </div>
+      <div class="patterns" aria-hidden="true"></div>
 
       <button class="details-btn" id="detailsBtn" aria-label="Details" aria-haspopup="dialog" aria-controls="sheet">
         <span class="chip">
@@ -151,7 +160,7 @@
           <svg id="nightChart" viewBox="0 0 504 176" tabindex="0" role="img" aria-label="Both heart rates over the last six hours. Hover, drag, or use the arrow keys to read a moment."></svg>
           <div class="legend">
             <span><i class="sw me"></i>Me</span>
-            <span><i class="sw ju"></i>Julia</span>
+            <span><i class="sw ju"></i>Partner</span>
             <span><i class="sw dotw"></i>In step</span>
             <span><i class="sw sleep"></i>Asleep</span>
             <span class="hint">Hover or drag to read a moment</span>
@@ -161,12 +170,30 @@
 
         <!-- TAPS: a thread of light -->
         <div class="panel panel-taps" id="panel-taps" role="tabpanel" aria-labelledby="tab-taps" hidden>
-          <ol class="thread" id="thread" aria-label="Taps between you and Julia"></ol>
+          <ol class="thread" id="thread" aria-label="Taps between you and your partner"></ol>
+          <div class="code-editor" id="codeEditor" hidden>
+            <div class="ce-row">
+              <label class="label" for="ceName">NEW CODE</label>
+              <input id="ceName" class="ce-name" maxlength="16" placeholder="What it means, like “miss you”" autocomplete="off">
+            </div>
+            <div class="ce-row">
+              <div class="ce-preview" id="cePreview" role="img" aria-label="No pattern yet"></div>
+              <div class="ce-keys">
+                <button class="ce-key" data-k="dot" aria-label="Add a dot"><i class="m dot"></i>Dot</button>
+                <button class="ce-key" data-k="dash" aria-label="Add a dash"><i class="m dash"></i>Dash</button>
+                <button class="ce-key" data-k="gap" aria-label="Add a gap between letters">Gap</button>
+                <button class="ce-key" data-k="undo" aria-label="Undo the last mark">Undo</button>
+              </div>
+            </div>
+            <div class="ce-row ce-foot">
+              <span class="ce-note" id="ceNote" aria-live="polite">Saved codes are shared with your partner.</span>
+              <button class="ce-btn ghost" id="ceCancel">Cancel</button>
+              <button class="ce-btn" id="ceSave">Save code</button>
+            </div>
+          </div>
           <div class="composer">
             <span class="composer-label">TAP BACK</span>
-            <button class="quick" data-word="hi" aria-label="Send hi"><span class="morse"><i class="m dot"></i><i class="m dot"></i></span>hi</button>
-            <button class="quick" data-word="goodnight" aria-label="Send goodnight"><span class="morse"><i class="m dash"></i><i class="m dash"></i><i class="m dot"></i><span class="lg"></span><i class="m dash"></i><i class="m dot"></i></span>goodnight</button>
-            <button class="quick" data-word="call me" aria-label="Send call me"><span class="morse"><i class="m dash"></i><i class="m dot"></i><i class="m dash"></i><i class="m dot"></i></span>call me</button>
+            <div class="quick-row" id="quickRow"></div>
             <span class="composer-note" id="composerNote" aria-live="polite"></span>
           </div>
         </div>
@@ -179,8 +206,8 @@
     <h2>PROTOTYPE CONTROLS</h2>
     <div class="ctrl-row" id="presetRow"></div>
     <div class="ctrl-row">
-      <button class="ctrl accent" id="recvGoodnight">Julia taps “goodnight”</button>
-      <button class="ctrl accent" id="recvHi">Julia taps “hi”</button>
+      <button class="ctrl accent" id="recvGoodnight">Partner taps “goodnight”</button>
+      <button class="ctrl accent" id="recvHi">Partner taps “hi”</button>
     </div>
     <p class="keys"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> modes · <kbd>N</kbd> details · hold <kbd>Space</kbd> or the center to tap · <kbd>Esc</kbd> closes</p>
   </section>
