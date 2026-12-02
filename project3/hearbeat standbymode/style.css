@@ -125,7 +125,8 @@ button { font: inherit; color: inherit; }
 /* ---------- text on the screen ---------- */
 .place {
   position: absolute;
-  right: 587px;
+  left: 152px;             /* shared left edge for both labels */
+  text-align: left;
   font: 400 10px var(--cond);
   letter-spacing: 0.03em;
   color: #8f8f8f;
@@ -143,7 +144,8 @@ button { font: inherit; color: inherit; }
 .place.is-off { color: #5a5a5a; }
 .tap-word {
   position: absolute;
-  right: 587px;
+  left: 152px;
+  text-align: left;
   top: 292px;
   font: 300 15px var(--sans);
   color: var(--blue-l);
