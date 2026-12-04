@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu — K-Bop STL</title>
+  <meta name="description" content="K-Bop STL menu — cupbop, specials, sides and drinks.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Gaegu:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="kboplogo.jpeg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="sub">
+
+  <header class="topbar">
+    <a href="index.html" class="back">
+      <span class="mini-box" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      Back to the box
+    </a>
+    <a href="index.html" class="logo">K-BOP</a>
+    <nav class="page-nav" aria-label="Main">
+      <a href="menu.html" aria-current="page">Menu</a>
+      <a href="addons.html">Add-ons</a>
+      <a href="about.html">About</a>
+      <a href="visit.html">Visit</a>
+    </nav>
+  </header>
+
+  <main class="compartment comp-menu vt-menu">
+
+    <div class="page-head">
+      <p class="tag">01 / 04 — Menu</p>
+      <h1 class="page-title">MENU <span class="page-ko">메뉴</span></h1>
+      <p class="page-note">Pick a compartment to open it.</p>
+    </div>
+
+    <!-- hidden radio buttons that control which panel is open -->
+    <input type="radio" name="menu-cat" id="cat-cupbop" class="sr-only" checked>
+    <input type="radio" name="menu-cat" id="cat-specials" class="sr-only">
+    <input type="radio" name="menu-cat" id="cat-sides" class="sr-only">
+    <input type="radio" name="menu-cat" id="cat-drinks" class="sr-only">
+
+    <!-- category tabs: a little bento box of their own -->
+    <div class="tabs">
+      <label for="cat-cupbop" class="tab tab-cupbop">
+        <span class="tab-icon"><img src="rice.png" alt=""></span>
+        <span><span class="tab-name">CUPBOP</span><span class="tab-ko">컵밥</span></span>
+      </label>
+      <label for="cat-specials" class="tab tab-specials">
+        <span class="tab-icon"><img src="glitter.png" alt=""></span>
+        <span><span class="tab-name">SPECIALS</span><span class="tab-ko">스페셜</span></span>
+      </label>
+      <label for="cat-sides" class="tab tab-sides">
+        <span class="tab-icon"><img src="plate.png" alt=""></span>
+        <span><span class="tab-name">SIDES</span><span class="tab-ko">사이드</span></span>
+      </label>
+      <label for="cat-drinks" class="tab tab-drinks">
+        <span class="tab-icon"><img src="soft-drink.png" alt=""></span>
+        <span><span class="tab-name">DRINKS</span><span class="tab-ko">음료</span></span>
+      </label>
+    </div>
+
+    <div class="panels">
+
+      <div class="panel panel-cupbop">
+        <p class="panel-note">Every cup comes with rice, japchae (Korean glass noodles) &amp; mixed greens.</p>
+        <div class="items">
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Beef%20Bulgogi%20Bop.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:491,cg:true" alt="Beef Bulgogi Bop">
+            <div class="item-body">
+              <span class="item-num">01.</span>
+              <div class="item-head">
+                <h3 class="item-name">Beef Bulgogi Bop <span class="ko">소불고기</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$14</span>
+              </div>
+              <p class="item-desc">Sweet &amp; savory thinly sliced beef, Korean Bulgogi</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Pork%20Katsu%20Bop.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:483,cg:true" alt="Pork Katsu Bop">
+            <div class="item-body">
+              <span class="item-num">02.</span>
+              <div class="item-head">
+                <h3 class="item-name">Pork Katsu Bop <span class="ko">돈까스</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$13</span>
+              </div>
+              <p class="item-desc">Breaded, deep fried pork loin with katsu sauce &amp; spicy mayo on top</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Spicy%20Pork%20Bop.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:492,cg:true" alt="Spicy Pork Bop">
+            <div class="item-body">
+              <span class="item-num">03.</span>
+              <div class="item-head">
+                <h3 class="item-name">Spicy Pork Bop <span class="ko">제육볶음</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$13</span>
+              </div>
+              <p class="item-desc">Mild spicy Korean Jeyuk bokkeum with Korean peppers &amp; gochujang</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Shrimp%20Katsu%20Bop.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:485,cg:true" alt="Shrimp Katsu Bop">
+            <div class="item-body">
+              <span class="item-num">04.</span>
+              <div class="item-head">
+                <h3 class="item-name">Shrimp Katsu Bop <span class="ko">새우까스</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$14</span>
+              </div>
+              <p class="item-desc">Breaded, deep fried shrimp with katsu sauce &amp; spicy mayo on top</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Chicken%20Teriyaki%20Bop.jpg/:/cr=t:1.89%25,l:0%25,w:100%25,h:96.21%25/rs=w:485,cg:true" alt="Chicken Teriyaki Bop">
+            <div class="item-body">
+              <span class="item-num">05.</span>
+              <div class="item-head">
+                <h3 class="item-name">Chicken Teriyaki Bop <span class="ko">데리야끼</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$12</span>
+              </div>
+              <p class="item-desc">Sweet &amp; savory grilled chicken with house teriyaki sauce</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Chicken%20Katsu%20Bop.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:472,cg:true" alt="Chicken Katsu Bop">
+            <div class="item-body">
+              <span class="item-num">06.</span>
+              <div class="item-head">
+                <h3 class="item-name">Chicken Katsu Bop <span class="ko">치킨까스</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$13</span>
+              </div>
+              <p class="item-desc">Breaded, deep fried chicken breast with katsu sauce &amp; spicy mayo on top</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Spicy%20Chicken%20Bop.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:485,cg:true" alt="Spicy Chicken Bop">
+            <div class="item-body">
+              <span class="item-num">07.</span>
+              <div class="item-head">
+                <h3 class="item-name">Spicy Chicken Bop <span class="ko">매운 치킨</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$12</span>
+              </div>
+              <p class="item-desc">Mild spicy grilled chicken with Korean peppers &amp; gochujang</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Tofu%20Katsu%20Bop.jpg/:/cr=t:0%25,l:2.92%25,w:94.16%25,h:94.16%25/rs=w:497,cg:true,m" alt="Tofu Katsu Bop">
+            <div class="item-body">
+              <span class="item-num">08.</span>
+              <div class="item-head">
+                <h3 class="item-name">Tofu Katsu Bop <span class="ko">두부까스</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$12</span>
+                <span class="badge" title="Vegetarian">V</span>
+              </div>
+              <p class="item-desc">Breaded, deep fried tofu with katsu sauce &amp; spicy mayo on top</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Spicy%20Tofu%20Bop.jpg/:/rs=w:485,cg:true,m" alt="Spicy Tofu Bop">
+            <div class="item-body">
+              <span class="item-num">09.</span>
+              <div class="item-head">
+                <h3 class="item-name">Spicy Tofu Bop <span class="ko">두부조림</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$12</span>
+                <span class="badge badge-vg" title="Vegan">VG</span>
+              </div>
+              <p class="item-desc">Mild spicy &amp; sweet braised tofu, Korean Dubu Jorim</p>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <div class="panel panel-specials">
+        <div class="items">
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/BiBimBop.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:522,cg:true" alt="BiBimBop">
+            <div class="item-body">
+              <span class="item-num">01.</span>
+              <div class="item-head">
+                <h3 class="item-name">BiBimBop <span class="ko">비빔밥</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$15</span>
+              </div>
+              <p class="item-desc">Rice mixing bowl with assorted vegetables, egg, and house Gochujang sauce.</p>
+              <p class="item-extra">Add any meat, tofu, or 2 mandu +$1.50</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Ttock-Bokki.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:521,cg:true" alt="Ttock-Bokki">
+            <div class="item-body">
+              <span class="item-num">02.</span>
+              <div class="item-head">
+                <h3 class="item-name">Ttock-Bokki <span class="ko">떡볶이</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$9</span>
+                <span class="badge" title="Vegetarian">V</span>
+              </div>
+              <p class="item-desc">Spicy rice cake with fish cake</p>
+              <p class="item-extra">Add any meat, tofu, or 2 mandu +$1.50</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Ttock-Bokki%20Delux.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:514,cg:true" alt="Ttock-Bokki Delux">
+            <div class="item-body">
+              <span class="item-num">03.</span>
+              <div class="item-head">
+                <h3 class="item-name">Ttock-Bokki Delux <span class="ko">떡볶이 디럭스</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$15</span>
+              </div>
+              <p class="item-desc">Spicy rice cake, fish cake, udon, mandu, boiled egg &amp; beef</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Udon.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:507,cg:true" alt="Udon">
+            <div class="item-body">
+              <span class="item-num">04.</span>
+              <div class="item-head">
+                <h3 class="item-name">Udon <span class="ko">우동</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$12</span>
+              </div>
+              <p class="item-desc">House-made broth &amp; thick noodles, fish cakes, scallions &amp; dried seaweed</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Bulgogi%20Japchae.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:515,cg:true" alt="Bulgogi Japchae">
+            <div class="item-body">
+              <span class="item-num">05.</span>
+              <div class="item-head">
+                <h3 class="item-name">Bulgogi Japchae <span class="ko">불고기 잡채</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$9</span>
+              </div>
+              <p class="item-desc">Stir-fried Korean sweet potato noodles with Bulgogi beef, onion, carrots &amp; green onion</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Ramen.jpg/:/cr=t:0%25,l:0.28%25,w:99.44%25,h:99.44%25/rs=w:515,cg:true,m" alt="Ramen">
+            <div class="item-body">
+              <span class="item-num">06.</span>
+              <div class="item-head">
+                <h3 class="item-name">Ramen <span class="ko">라면</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$7</span>
+              </div>
+              <p class="item-desc">Korean spicy instant noodle soup</p>
+              <p class="item-extra">Dine-in only</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Jjamppong.jpg/:/cr=t:0%25,l:0.28%25,w:99.43%25,h:100%25/rs=w:515,cg:true" alt="Jjamppong">
+            <div class="item-body">
+              <span class="item-num">07.</span>
+              <div class="item-head">
+                <h3 class="item-name">Jjamppong <span class="ko">짬뽕</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$18</span>
+              </div>
+              <p class="item-desc">Korean-Chinese spicy noodle soup with seafood and pork broth flavored with gochugaru</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Gimbap.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:512,cg:true" alt="Gimbap">
+            <div class="item-body">
+              <span class="item-num">08.</span>
+              <div class="item-head">
+                <h3 class="item-name">Gimbap <span class="ko">김밥</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$6</span>
+              </div>
+              <p class="item-desc">Korean seaweed rice roll filled with seasoned rice, egg, fishcake, spinach, radish, ham &amp; carrots</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Matcha%20Cheesecakes.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:411,cg:true" alt="Matcha Cheesecake">
+            <div class="item-body">
+              <span class="item-num">09.</span>
+              <div class="item-head">
+                <h3 class="item-name">Matcha Cheesecake <span class="ko">말차 치즈케이크</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$5.50</span>
+              </div>
+              <p class="item-desc">Creamy cheesecake infused with premium matcha for a smooth, earthy sweetness</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Little%20Foodies.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:692,cg:true" alt="Little Foodies kids meal">
+            <div class="item-body">
+              <span class="item-num">10.</span>
+              <div class="item-head">
+                <h3 class="item-name">Little Foodies <span class="ko">어린이 메뉴</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$8</span>
+              </div>
+              <p class="item-desc">Rice &amp; Japchae noodles with choice of meat, tofu, or egg. Served with Apple Juice or Milk and a K-Bop sticker.</p>
+              <p class="item-extra">Ages 2–12 · Add 2 mandu or Spring Roll +$1.50</p>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- ========== SIDES ========== -->
+      <div class="panel panel-sides">
+        <div class="items">
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Mandu-9b89121.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:487,cg:true" alt="Mandu">
+            <div class="item-body">
+              <span class="item-num">01.</span>
+              <div class="item-head">
+                <h3 class="item-name">Mandu <span class="ko">만두</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$7</span>
+              </div>
+              <p class="item-desc">6 Korean pot stickers · Beef &amp; pork</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Egg%20Rolls.jpg/:/cr=t:0%25,l:6.78%25,w:86.43%25,h:86.43%25/rs=w:487,cg:true,m" alt="Egg Rolls">
+            <div class="item-body">
+              <span class="item-num">02.</span>
+              <div class="item-head">
+                <h3 class="item-name">Egg Rolls <span class="ko">에그롤</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$7</span>
+              </div>
+              <p class="item-desc">3 pieces · Pork</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Spring%20Rolls.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:486,cg:true" alt="Spring Rolls">
+            <div class="item-body">
+              <span class="item-num">03.</span>
+              <div class="item-head">
+                <h3 class="item-name">Spring Rolls <span class="ko">스프링롤</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$7</span>
+                <span class="badge" title="Vegetarian">V</span>
+              </div>
+              <p class="item-desc">6 pieces · Veggie · Crispy</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Japcahae.jpg/:/cr=t:0%25,l:7.93%25,w:84.14%25,h:84.14%25/rs=w:485,cg:true,m" alt="Japchae">
+            <div class="item-body">
+              <span class="item-num">04.</span>
+              <div class="item-head">
+                <h3 class="item-name">Japchae <span class="ko">잡채</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$8</span>
+                <span class="badge badge-vg" title="Vegan">VG</span>
+              </div>
+              <p class="item-desc">Korean sweet potato glass noodles</p>
+            </div>
+          </article>
+
+          <article class="item">
+            <img class="item-photo" src="https://img1.wsimg.com/isteam/ip/cd9ed0e6-8544-47f8-b820-f384e95bad3a/Crab%20Balls.jpg/:/cr=t:0%25,l:7.59%25,w:84.83%25,h:84.83%25/rs=w:493,cg:true,m" alt="Crab Balls">
+            <div class="item-body">
+              <span class="item-num">05.</span>
+              <div class="item-head">
+                <h3 class="item-name">Crab Balls <span class="ko">게살 고로케</span></h3>
+                <span class="leader"></span>
+                <span class="item-price">$7</span>
+              </div>
+              <p class="item-desc">6 crispy deep-fried wontons filled with crab, cream cheese &amp; seasoning</p>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- ========== DRINKS ========== -->
+      <div class="panel panel-drinks">
+        <input type="radio" name="drink-cat" id="drk-soda" class="sr-only" checked>
+        <input type="radio" name="drink-cat" id="drk-ade" class="sr-only">
+        <input type="radio" name="drink-cat" id="drk-tea" class="sr-only">
+        <input type="radio" name="drink-cat" id="drk-special" class="sr-only">
+
+        <div class="drink-row">
+          <label for="drk-soda" class="drk drk-soda">
+            <span class="drk-img"><svg class="drk-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="7" width="9" height="14" rx="1.5"/><path d="M7.5 10h9M7.5 18h9"/><path d="M12 7l1.5-4h2"/></svg></span>
+            <span class="drk-name">SODA</span>
+          </label>
+          <label for="drk-ade" class="drk drk-ade">
+            <span class="drk-img"><svg class="drk-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="3" width="4" height="3.5" rx=".6"/><path d="M10.5 6.5C9 7.5 7.5 8 7.5 9.5V20a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V9.5c0-1.5-1.5-2-3-3"/><path d="M10 11v6"/></svg></span>
+            <span class="drk-name">POUCH ADE</span>
+          </label>
+          <label for="drk-tea" class="drk drk-tea">
+            <span class="drk-img"><svg class="drk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h13v2.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 11.5h1.2a2.3 2.3 0 0 1 0 4.6H16"/><path d="M3.5 21h15"/><path d="M8.5 3.5c-.9.9.9 1.8 0 3M12.5 3.5c-.9.9.9 1.8 0 3"/></svg></span>
+            <span class="drk-name">TEA</span>
+          </label>
+          <label for="drk-special" class="drk drk-special">
+            <span class="drk-img"><svg class="drk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12l-1.5 15a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z"/><path d="M6.5 9.5c1.8.8 3.5-.8 5.5 0s3.7-.8 5.5 0"/><path d="M7.2 13.5h9.6"/></svg></span>
+            <span class="drk-name">HOUSE SPECIAL</span>
+          </label>
+        </div>
+
+        <div class="drink-lists">
+          <ul class="drink-list list-soda">
+            <li><span class="d-name">Coke</span><span class="leader"></span><span class="d-price">$1.50</span></li>
+            <li><span class="d-name">Diet Coke</span><span class="leader"></span><span class="d-price">$1.50</span></li>
+            <li><span class="d-name">Sprite</span><span class="leader"></span><span class="d-price">$1.50</span></li>
+            <li><span class="d-name">Sunkist Orange</span><span class="leader"></span><span class="d-price">$1.50</span></li>
+            <li><span class="d-name">Rice Punch</span><span class="leader"></span><span class="d-price">$2.50</span></li>
+            <li><span class="d-name">Pink Lemonade</span><span class="leader"></span><span class="d-price">$2.50</span></li>
+          </ul>
+
+          <ul class="drink-list list-ade">
+            <li><span class="d-name">Apple Ade</span><span class="leader"></span><span class="d-price">$4</span></li>
+            <li><span class="d-name">Blueberry Ade</span><span class="leader"></span><span class="d-price">$4</span></li>
+            <li><span class="d-name">Green Grape</span><span class="leader"></span><span class="d-price">$4</span></li>
+            <li><span class="d-name">Mango Ade</span><span class="leader"></span><span class="d-price">$4</span></li>
+            <li><span class="d-name">Melon Ade</span><span class="leader"></span><span class="d-price">$4</span></li>
+            <li><span class="d-name">Peach Ade</span><span class="leader"></span><span class="d-price">$4</span></li>
+            <li><span class="d-name">Pineapple Ade</span><span class="leader"></span><span class="d-price">$4</span></li>
+            <li><span class="d-name">Strawberry Ade</span><span class="leader"></span><span class="d-price">$4</span></li>
+            <li><span class="d-name">Watermelon Ade</span><span class="leader"></span><span class="d-price">$4</span></li>
+          </ul>
+
+          <ul class="drink-list list-tea">
+            <li class="d-group">Iced Tea</li>
+            <li><span class="d-name">Brisk Iced Tea</span><span class="leader"></span><span class="d-price">$1.50</span></li>
+            <li><span class="d-name">Gold Peak Tea</span><span class="leader"></span><span class="d-price">$2.50</span></li>
+            <li><span class="d-name">Peach Ice Tea</span><span class="leader"></span><span class="d-price">$2.50</span></li>
+            <li><span class="d-name">Plum Iced Tea</span><span class="leader"></span><span class="d-price">$4</span></li>
+            <li class="d-group">Hot Tea</li>
+            <li><span class="d-name">Jasmine Tea</span><span class="leader"></span><span class="d-price">$3.95</span></li>
+            <li><span class="d-name">Green Tea</span><span class="leader"></span><span class="d-price">$3.95</span></li>
+            <li><span class="d-name">Osulloc Premium Tea</span><span class="leader"></span><span class="d-price">$3.95</span></li>
+          </ul>
+
+          <ul class="drink-list list-special">
+            <li><span class="d-name">Dalgona Latte</span><span class="leader"></span><span class="d-price">$5</span></li>
+            <li><span class="d-name">Dalgona Caffe Latte</span><span class="leader"></span><span class="d-price">$5.50</span></li>
+            <li><span class="d-name">Dalgona Matcha Latte</span><span class="leader"></span><span class="d-price">$5.50</span></li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="menu-legend">
+      <span><span class="badge">V</span> vegetarian</span>
+      <span><span class="badge badge-vg">VG</span> vegan</span>
+    </p>
+
+    <nav class="page-foot" aria-label="Page">
+      <a href="index.html">← Back to the box</a>
+      <a href="addons.html">Next: Add-ons →</a>
+    </nav>
+
+  </main>
+
+</body>
+</html>
